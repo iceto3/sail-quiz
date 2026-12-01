@@ -303,7 +303,17 @@
     els.comicImg.src = asset(s.frame.jpg);
     els.comicImg.alt = s.frame.alt || label;
     const lastFrame = s.frameIndex === s.frameTotal - 1;
-    els.toQuestionsBtn.textContent = lastFrame ? "Към въпросите" : "Напред";
+    const isLastSlide = state.slide === state.slides.length - 1;
+    const next = state.slides[state.slide + 1];
+    if (!lastFrame) {
+      els.toQuestionsBtn.textContent = "Напред";
+    } else if (isLastSlide) {
+      els.toQuestionsBtn.textContent = "Резултат";
+    } else if (next && next.type === "question") {
+      els.toQuestionsBtn.textContent = "Към въпросите";
+    } else {
+      els.toQuestionsBtn.textContent = "Напред";
+    }
     // Keep question index pointed at this scene's first question for the HUD bar.
     const firstQ = state.queue.findIndex((q) => q.storyId === s.story.id && q.sceneId === s.scene.id);
     if (firstQ >= 0) state.index = firstQ;
@@ -424,7 +434,7 @@
     if (state.slide < state.slides.length - 1) {
       state.slide += 1;
       renderSlide();
-    } else if (s.type === "question" && state.locked) {
+    } else {
       showEnd();
     }
   }
