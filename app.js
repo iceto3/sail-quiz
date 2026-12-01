@@ -10,15 +10,9 @@
     d: 3, D: 3, g: 3, G: 3, г: 3, Г: 3
   };
 
+  const STORAGE_KEY = "sail-quiz-place";
   const ASSET_V = window.SITE_VERSION || "";
   const asset = (path) => path + "?v=" + encodeURIComponent(ASSET_V);
-
-  const SCENES = [
-    { scene: 1, sceneLabel: "Сцена 1", webp: asset("images/scena-1.webp"), jpg: asset("images/scena-1.jpg") },
-    { scene: 2, sceneLabel: "Сцена 2", webp: asset("images/scena-2.webp"), jpg: asset("images/scena-2.jpg") },
-    { scene: 3, sceneLabel: "Сцена 3", webp: asset("images/scena-3.webp"), jpg: asset("images/scena-3.jpg") },
-    { scene: 4, sceneLabel: "Сцена 4", webp: asset("images/scena-4.webp"), jpg: asset("images/scena-4.jpg") }
-  ];
 
   const els = {
     startView: document.getElementById("start-view"),
@@ -38,7 +32,13 @@
     explainText: document.getElementById("explain-text"),
     nextBtn: document.getElementById("next-btn"),
     startBtn: document.getElementById("start-btn"),
+    continueBtn: document.getElementById("continue-btn"),
     fsBtn: document.getElementById("fs-btn"),
+    menuBtn: document.getElementById("menu-btn"),
+    menuPanel: document.getElementById("menu-panel"),
+    menuNav: document.getElementById("menu-nav"),
+    menuCloseBtn: document.getElementById("menu-close-btn"),
+    storyPicker: document.getElementById("story-picker"),
     retryWrongBtn: document.getElementById("retry-wrong-btn"),
     restartBtn: document.getElementById("restart-btn"),
     endCorrect: document.getElementById("end-correct"),
@@ -63,8 +63,76 @@
     mode: "all",
     slides: [],
     slide: 0,
-    recorded: {}
+    recorded: {},
+    scope: { type: "all" }
   };
+
+  function allScenes() {
+    const list = [];
+    STORIES.forEach((story) => {
+      story.scenes.forEach((scene) => {
+        list.push({ story, scene });
+      });
+    });
+    return list;
+  }
+
+  function scenesForScope(scope) {
+    if (!scope || scope.type === "all") return allScenes();
+    if (scope.type === "story") {
+      const story = STORIES.find((s) => s.id === scope.storyId);
+      return story ? story.scenes.map((scene) => ({ story, scene })) : [];
+    }
+    if (scope.type === "scene") {
+      const story = STORIES.find((s) => s.id === scope.storyId);
+      const scene = story && story.scenes.find((s) => s.id === scope.sceneId);
+      return story && scene ? [{ story, scene }] : [];
+    }
+    return allScenes();
+  }
+
+  function questionsFromScenes(pairs) {
+    const questions = [];
+    pairs.forEach(({ story, scene }) => {
+      scene.questions.forEach((q) => {
+        questions.push({
+          ...q,
+          storyId: story.id,
+          storyN: story.n,
+          sceneId: scene.id,
+          sceneN: scene.n,
+          sceneTitle: scene.title,
+          sceneLabel: "Сцена " + scene.n
+        });
+      });
+    });
+    return questions;
+  }
+
+  function buildSlides(pairs, queue, mode) {
+    if (mode === "retry") {
+      return queue.map((_, i) => ({ type: "question", qIndex: i }));
+    }
+    const slides = [];
+    let qCursor = 0;
+    pairs.forEach(({ story, scene }) => {
+      scene.frames.forEach((frame, i) => {
+        slides.push({
+          type: "frame",
+          story,
+          scene,
+          frame,
+          frameIndex: i,
+          frameTotal: scene.frames.length
+        });
+      });
+      scene.questions.forEach(() => {
+        slides.push({ type: "question", qIndex: qCursor });
+        qCursor += 1;
+      });
+    });
+    return slides;
+  }
 
   function shuffle(arr) {
     const a = arr.slice();
@@ -75,20 +143,24 @@
     return a;
   }
 
-  function buildSlides(queue, mode) {
-    if (mode === "retry") {
-      return queue.map((_, i) => ({ type: "question", qIndex: i }));
+  function locationLabel(slide) {
+    if (!slide) return "";
+    if (slide.type === "frame") {
+      return (
+        "История " + slide.story.n +
+        " · Сцена " + slide.scene.n +
+        " · Кадър " + (slide.frameIndex + 1) + "/" + slide.frameTotal
+      );
     }
-    const slides = [];
-    let lastScene = null;
-    queue.forEach((q, i) => {
-      if (q.scene !== lastScene) {
-        slides.push({ type: "comic", scene: q.scene });
-        lastScene = q.scene;
-      }
-      slides.push({ type: "question", qIndex: i });
-    });
-    return slides;
+    const q = state.queue[slide.qIndex];
+    if (!q) return "";
+    const sceneQs = state.queue.filter((x) => x.storyId === q.storyId && x.sceneId === q.sceneId);
+    const local = sceneQs.findIndex((x) => x.id === q.id) + 1;
+    return (
+      "История " + q.storyN +
+      " · Сцена " + q.sceneN +
+      " · Въпрос " + local + "/" + sceneQs.length
+    );
   }
 
   function show(view) {
@@ -98,20 +170,30 @@
     els.endView.hidden = view !== "end";
     els.hud.hidden = view !== "quiz" && view !== "comic";
     document.body.classList.toggle("showing-comic", view === "comic");
+    if (view === "start") closeMenu();
   }
 
-  function start(queue, mode) {
-    state.queue = queue.slice();
-    state.index = 0;
-    state.score = 0;
-    state.locked = false;
-    state.missed = [];
-    state.mode = mode;
-    state.recorded = {};
-    state.slides = buildSlides(state.queue, mode);
-    state.slide = 0;
-    els.scoreValue.textContent = "0";
-    renderSlide();
+  function countAnswered() {
+    return Object.keys(state.recorded).length;
+  }
+
+  function updateProgress(beforeAnswer) {
+    const total = state.queue.length || 1;
+    const s = currentSlide();
+    els.progressLabel.textContent = locationLabel(s) || ((state.index + 1) + " / " + total);
+    let done;
+    if (s && s.type === "frame") {
+      done = countAnswered();
+    } else {
+      done = beforeAnswer ? countAnswered() : Math.max(countAnswered(), state.index + 1);
+    }
+    els.barFill.style.width = Math.min(100, (done / total) * 100) + "%";
+  }
+
+  function updateBackButtons() {
+    const atStart = state.slide <= 0;
+    if (els.comicBackBtn) els.comicBackBtn.hidden = atStart;
+    if (els.quizBackBtn) els.quizBackBtn.hidden = atStart;
   }
 
   function currentQuestion() {
@@ -122,17 +204,79 @@
     return state.slides[state.slide];
   }
 
-  function updateProgress(beforeAnswer) {
-    const total = state.queue.length;
-    els.progressLabel.textContent = (state.index + 1) + " / " + total;
-    const done = beforeAnswer ? state.index : state.index + 1;
-    els.barFill.style.width = ((done / total) * 100) + "%";
+  function persist() {
+    if (state.mode === "retry") return;
+    try {
+      const data = {
+        scope: state.scope,
+        mode: state.mode,
+        slide: state.slide,
+        score: state.score,
+        missedIds: state.missed.map((q) => q.id),
+        recorded: state.recorded,
+        queueIds: state.queue.map((q) => q.id)
+      };
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+    } catch (e) { /* ignore quota / private mode */ }
   }
 
-  function updateBackButtons() {
-    const atStart = state.slide <= 0;
-    if (els.comicBackBtn) els.comicBackBtn.hidden = atStart;
-    if (els.quizBackBtn) els.quizBackBtn.hidden = atStart;
+  function readSaved() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return null;
+      const data = JSON.parse(raw);
+      if (!data || !data.scope) return null;
+      return data;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  function start(scope, opts) {
+    const options = opts || {};
+    const mode = options.mode || "all";
+    const saved = options.saved || null;
+
+    let pairs;
+    let queue;
+    if (mode === "retry") {
+      pairs = [];
+      queue = (options.queue || []).slice();
+    } else {
+      pairs = scenesForScope(scope);
+      queue = questionsFromScenes(pairs);
+    }
+
+    state.scope = scope || { type: "all" };
+    state.queue = queue;
+    state.index = 0;
+    state.score = saved ? saved.score : 0;
+    state.locked = false;
+    state.mode = mode;
+    state.recorded = saved && saved.recorded ? saved.recorded : {};
+    state.slides = buildSlides(pairs, state.queue, mode);
+    state.slide = 0;
+
+    if (saved && Array.isArray(saved.missedIds)) {
+      state.missed = state.queue.filter((q) => saved.missedIds.indexOf(q.id) !== -1);
+    } else {
+      state.missed = [];
+    }
+
+    if (saved && Number.isInteger(saved.slide) && saved.slide >= 0 && saved.slide < state.slides.length) {
+      state.slide = saved.slide;
+    } else if (options.jumpTo) {
+      const j = options.jumpTo;
+      const idx = state.slides.findIndex((s) =>
+        s.type === "frame" && s.story.id === j.storyId && s.scene.id === j.sceneId && s.frameIndex === 0
+      );
+      if (idx >= 0) state.slide = idx;
+    }
+
+    els.scoreValue.textContent = String(state.score);
+    closeMenu();
+    renderSlide();
+    persist();
   }
 
   function renderSlide() {
@@ -141,30 +285,28 @@
       showEnd();
       return;
     }
-    if (s.type === "comic") {
-      showComic(s.scene);
+    if (s.type === "frame") {
+      showFrame(s);
     } else {
       state.index = s.qIndex;
       show("quiz");
       renderQuestion();
     }
     updateBackButtons();
+    persist();
   }
 
-  function showComic(sceneNum) {
-    const scene = SCENES.find((s) => s.scene === sceneNum);
-    if (!scene) {
-      goForward();
-      return;
-    }
-    const firstQ = state.queue.find((q) => q.scene === sceneNum);
-    if (firstQ) {
-      state.index = state.queue.indexOf(firstQ);
-    }
-    els.comicChip.textContent = scene.sceneLabel;
-    els.comicSource.srcset = scene.webp;
-    els.comicImg.src = scene.jpg;
-    els.comicImg.alt = scene.sceneLabel;
+  function showFrame(s) {
+    const label = locationLabel(s);
+    els.comicChip.textContent = label;
+    els.comicSource.srcset = asset(s.frame.webp);
+    els.comicImg.src = asset(s.frame.jpg);
+    els.comicImg.alt = s.frame.alt || label;
+    const lastFrame = s.frameIndex === s.frameTotal - 1;
+    els.toQuestionsBtn.textContent = lastFrame ? "Към въпросите" : "Напред";
+    // Keep question index pointed at this scene's first question for the HUD bar.
+    const firstQ = state.queue.findIndex((q) => q.storyId === s.story.id && q.sceneId === s.scene.id);
+    if (firstQ >= 0) state.index = firstQ;
     updateProgress(true);
     show("comic");
     els.toQuestionsBtn.focus();
@@ -174,7 +316,7 @@
     const q = currentQuestion();
     const saved = state.recorded[q.id];
 
-    els.sceneChip.textContent = q.sceneLabel;
+    els.sceneChip.textContent = locationLabel(currentSlide());
     els.examChip.textContent = "Въпрос " + q.examNumber;
     els.questionText.textContent = q.text;
     updateProgress(!saved);
@@ -256,7 +398,7 @@
       els.explain.classList.remove("is-no");
       els.explainKicker.textContent = "Вярно ✓";
     } else {
-      state.missed.push(q);
+      if (!state.missed.some((m) => m.id === q.id)) state.missed.push(q);
       els.explain.classList.add("is-no");
       els.explain.classList.remove("is-yes");
       els.explainKicker.textContent = "Грешно ✗";
@@ -272,6 +414,7 @@
     els.explain.hidden = false;
     updateProgress(false);
     els.nextBtn.focus();
+    persist();
   }
 
   function goForward() {
@@ -309,6 +452,7 @@
     els.endMessage.textContent = message;
     els.retryWrongBtn.hidden = state.missed.length === 0;
     show("end");
+    try { localStorage.removeItem(STORAGE_KEY); } catch (e) { /* ignore */ }
     if (state.missed.length) els.retryWrongBtn.focus();
     else els.restartBtn.focus();
   }
@@ -324,39 +468,136 @@
     }
   }
 
-  els.startBtn.addEventListener("click", () => start(QUESTIONS, "all"));
+  function openMenu() {
+    fillMenu(els.menuNav);
+    els.menuPanel.hidden = false;
+    els.menuBtn.setAttribute("aria-expanded", "true");
+    els.menuCloseBtn.focus();
+  }
+
+  function closeMenu() {
+    if (!els.menuPanel || els.menuPanel.hidden) return;
+    els.menuPanel.hidden = true;
+    els.menuBtn.setAttribute("aria-expanded", "false");
+  }
+
+  function toggleMenu() {
+    if (els.menuPanel.hidden) openMenu();
+    else closeMenu();
+  }
+
+  function sceneMeta(scene) {
+    const f = scene.frames.length;
+    const q = scene.questions.length;
+    return f + " кадъра · " + q + " въпроса";
+  }
+
+  function fillPicker(root, inMenu) {
+    if (!root) return;
+    root.innerHTML = "";
+    STORIES.forEach((story) => {
+      const wrap = document.createElement("div");
+      wrap.className = inMenu ? "menu-story" : "picker-story";
+
+      const storyBtn = document.createElement("button");
+      storyBtn.type = "button";
+      storyBtn.className = inMenu ? "menu-story-btn" : "picker-story-btn";
+      storyBtn.textContent = "История " + story.n + ": " + story.title;
+      storyBtn.addEventListener("click", () => start({ type: "story", storyId: story.id }));
+      wrap.appendChild(storyBtn);
+
+      const list = document.createElement("div");
+      list.className = inMenu ? "menu-scenes" : "picker-scenes";
+      story.scenes.forEach((scene) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = inMenu ? "menu-scene" : "picker-scene";
+        const title = document.createElement("span");
+        title.textContent = "Сцена " + scene.n + ". " + scene.title;
+        const meta = document.createElement("span");
+        meta.className = inMenu ? "menu-scene-meta" : "picker-scene-meta";
+        meta.textContent = sceneMeta(scene);
+        btn.appendChild(title);
+        btn.appendChild(meta);
+        btn.addEventListener("click", () => start({ type: "scene", storyId: story.id, sceneId: scene.id }));
+        list.appendChild(btn);
+      });
+      wrap.appendChild(list);
+      root.appendChild(wrap);
+    });
+  }
+
+  function fillMenu(root) {
+    fillPicker(root, true);
+  }
+
+  function updateContinueButton() {
+    const saved = readSaved();
+    const has = !!(saved && Number.isInteger(saved.slide));
+    els.continueBtn.hidden = !has;
+  }
+
+  function resume() {
+    const saved = readSaved();
+    if (!saved) {
+      start({ type: "all" });
+      return;
+    }
+    start(saved.scope || { type: "all" }, { saved: saved, mode: saved.mode === "retry" ? "all" : (saved.mode || "all") });
+  }
+
+  fillPicker(els.storyPicker, false);
+  updateContinueButton();
+
+  els.startBtn.addEventListener("click", () => start({ type: "all" }));
+  els.continueBtn.addEventListener("click", resume);
   els.nextBtn.addEventListener("click", goForward);
   els.toQuestionsBtn.addEventListener("click", goForward);
   els.comicBackBtn.addEventListener("click", goBack);
   els.quizBackBtn.addEventListener("click", goBack);
-  els.restartBtn.addEventListener("click", () => start(QUESTIONS, "all"));
+  els.restartBtn.addEventListener("click", () => start({ type: "all" }));
   els.retryWrongBtn.addEventListener("click", () => {
     if (!state.missed.length) return;
-    start(state.missed, "retry");
+    start({ type: "all" }, { mode: "retry", queue: state.missed });
   });
   els.fsBtn.addEventListener("click", toggleFullscreen);
+  els.menuBtn.addEventListener("click", toggleMenu);
+  els.menuCloseBtn.addEventListener("click", closeMenu);
+  els.menuPanel.addEventListener("click", (e) => {
+    if (e.target === els.menuPanel) closeMenu();
+  });
 
   document.addEventListener("keydown", (e) => {
     if (e.altKey || e.ctrlKey || e.metaKey) return;
     const key = e.key;
 
+    if (key === "Escape" && !els.menuPanel.hidden) {
+      e.preventDefault();
+      closeMenu();
+      return;
+    }
+
     if (key === "f" || key === "F" || key === "ф" || key === "Ф") {
+      if (!els.menuPanel.hidden) return;
       e.preventDefault();
       toggleFullscreen();
       return;
     }
 
+    if (!els.menuPanel.hidden) return;
+
     if (!els.startView.hidden && (key === "Enter" || key === " ")) {
       e.preventDefault();
-      start(QUESTIONS, "all");
+      if (!els.continueBtn.hidden) resume();
+      else start({ type: "all" });
       return;
     }
 
     if (!els.endView.hidden) {
       if (key === "Enter" || key === " ") {
         e.preventDefault();
-        if (state.missed.length) start(state.missed, "retry");
-        else start(QUESTIONS, "all");
+        if (state.missed.length) start({ type: "all" }, { mode: "retry", queue: state.missed });
+        else start({ type: "all" });
       }
       return;
     }

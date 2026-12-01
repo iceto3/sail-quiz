@@ -259,6 +259,8 @@ main {
   gap: 0.85rem;
   padding: 1rem 0 2rem;
 }
+.start-view { overflow: auto; }
+
 
 .eyebrow {
   margin: 0;
@@ -652,6 +654,11 @@ body.showing-comic main {
   align-items: center;
   min-height: 0;
   flex: 0 1 auto;
+  width: 100%;
+}
+
+.comic-frame picture {
+  display: contents;
 }
 
 .comic-art {
@@ -664,6 +671,14 @@ body.showing-comic main {
   margin: 0 auto;
   border-radius: 0.45rem;
 }
+
+@media (max-width: 800px) {
+  .comic-art {
+    width: 100%;
+    height: auto;
+  }
+}
+
 
 .comic-actions {
   display: flex;
@@ -681,4 +696,152 @@ body.showing-comic main {
 .quiz-nav {
   display: flex;
   justify-content: flex-start;
+}
+
+/* ----- Story / scene menu (same visual language, no new decoration) ----- */
+.start-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.85rem;
+  justify-content: center;
+  margin-top: 0.2rem;
+}
+
+.story-picker {
+  width: 100%;
+  max-width: 48rem;
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+  margin-top: 0.6rem;
+}
+
+.picker-story {
+  background: rgba(10, 26, 44, 0.82);
+  border: 1px solid var(--stroke);
+  border-radius: var(--radius);
+  padding: 0.7rem 0.85rem 0.85rem;
+}
+
+.picker-story-btn,
+.menu-story-btn {
+  appearance: none;
+  display: block;
+  width: 100%;
+  text-align: left;
+  background: transparent;
+  border: 0;
+  color: var(--text);
+  font: inherit;
+  font-weight: 800;
+  font-size: clamp(1.05rem, 0.6vw + 0.9rem, 1.3rem);
+  padding: 0.25rem 0.15rem 0.45rem;
+  cursor: pointer;
+}
+
+.picker-scenes,
+.menu-scenes {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.picker-scene,
+.menu-scene {
+  appearance: none;
+  display: block;
+  width: 100%;
+  text-align: left;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid var(--stroke);
+  border-radius: 0.7rem;
+  color: var(--text);
+  font: inherit;
+  font-weight: 600;
+  font-size: clamp(0.9rem, 0.4vw + 0.8rem, 1.05rem);
+  padding: 0.45rem 0.7rem;
+  cursor: pointer;
+}
+
+.picker-scene-meta,
+.menu-scene-meta {
+  display: block;
+  color: var(--muted);
+  font-weight: 500;
+  font-size: 0.9em;
+  margin-top: 0.1rem;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .picker-story-btn:hover,
+  .menu-story-btn:hover,
+  .picker-scene:hover,
+  .menu-scene:hover {
+    background: rgba(255, 255, 255, 0.1);
+  }
+}
+
+.menu-panel {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding: calc(4.2rem + var(--safe-t)) 1rem 1.5rem;
+  background: rgba(4, 10, 18, 0.72);
+  overflow: auto;
+}
+
+.menu-panel[hidden] { display: none !important; }
+
+.menu-card {
+  width: min(40rem, 100%);
+  background: rgba(10, 26, 44, 0.96);
+  border: 1px solid var(--stroke);
+  border-radius: calc(var(--radius) + 0.35rem);
+  box-shadow: var(--shadow);
+  padding: 0.9rem 1rem 1.1rem;
+}
+
+.menu-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.7rem;
+  margin-bottom: 0.7rem;
+}
+
+.menu-title {
+  margin: 0;
+  font-size: clamp(1.15rem, 1vw + 0.8rem, 1.5rem);
+  font-weight: 800;
+}
+
+.menu-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.menu-story {
+  border: 1px solid var(--stroke);
+  border-radius: var(--radius);
+  padding: 0.55rem 0.7rem 0.7rem;
+}
+
+/* 16:9 frames: use the full width so the image can be as large as the viewport allows */
+.comic-view {
+  max-width: min(1920px, 100vw);
+}
+
+@media (min-width: 1100px) {
+  .progress-block { max-width: 40rem; }
+}
+
+.progress-meta {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }

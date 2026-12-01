@@ -11,8 +11,8 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="color-scheme" content="dark">
   <title>Курс ветроходство — Тест</title>
-  <link rel="stylesheet" href="fonts.css?v=20261126212948">
-  <link rel="stylesheet" href="styles.css?v=20261126212948">
+  <link rel="stylesheet" href="fonts.css?v=20261201230529">
+  <link rel="stylesheet" href="styles.css?v=20261201230529">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%0707111f' stroke='%23f0c75e' stroke-width='3'/%3E%3Cpath d='M32 8 L36 32 L32 56 L28 32 Z M8 32 L32 28 L56 32 L32 36 Z' fill='%23f0c75e'/%3E%3Ccircle cx='32' cy='32' r='4' fill='%23fff'/%3E%3C/svg%3E">
 </head>
 <body>
@@ -68,6 +68,13 @@
       </div>
     </div>
 
+    <button type="button" class="icon-btn" id="menu-btn" title="Меню" aria-label="Меню" aria-expanded="false" aria-controls="menu-panel">
+      <svg viewBox="0 0 24 24" width="1em" height="1em" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+        <path d="M4 7 H20 M4 12 H20 M4 17 H20"/>
+      </svg>
+      <span class="icon-btn-label">Меню</span>
+    </button>
+
     <button type="button" class="icon-btn" id="fs-btn" title="Цял екран (F)" aria-label="Цял екран">
       <svg class="icon-enter" viewBox="0 0 24 24" width="1em" height="1em" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
         <path d="M4 9 V4 H9 M20 9 V4 H15 M4 15 V20 H9 M20 15 V20 H15"/>
@@ -79,13 +86,27 @@
     </button>
   </header>
 
+  <div id="menu-panel" class="menu-panel" hidden>
+    <div class="menu-card" role="dialog" aria-labelledby="menu-title">
+      <div class="menu-head">
+        <h2 class="menu-title" id="menu-title">Истории и сцени</h2>
+        <button type="button" class="btn ghost" id="menu-close-btn">Затвори</button>
+      </div>
+      <nav class="menu-nav" id="menu-nav"></nav>
+    </div>
+  </div>
+
   <main>
     <section id="start-view" class="panel start-view">
       <p class="eyebrow">Тест към курса</p>
       <h1 class="start-title">Курс ветроходство</h1>
-      <p class="start-lead">12 въпроса от изпитния материал — КТК и Наредба № 6. Един въпрос наведнъж, с кратко обяснение след всеки отговор.</p>
-      <button type="button" class="btn primary" id="start-btn">Започни теста</button>
-      <p class="start-keys">Клавиши: ← назад &nbsp;·&nbsp; ← назад &nbsp;·&nbsp; 1–4 или А Б В Г &nbsp;·&nbsp; Enter / интервал / → напред &nbsp;·&nbsp; F цял екран</p>
+      <p class="start-lead">Три истории на кадри, после въпросите към всяка сцена. Един кадър или един въпрос наведнъж, с кратко обяснение след всеки отговор.</p>
+      <div class="start-actions">
+        <button type="button" class="btn primary" id="start-btn">Започни отначало</button>
+        <button type="button" class="btn ghost" id="continue-btn" hidden>Продължи</button>
+      </div>
+      <nav class="story-picker" id="story-picker" aria-label="Избор на история и сцена"></nav>
+      <p class="start-keys">Клавиши: ← назад &nbsp;·&nbsp; 1–4 или А Б В Г &nbsp;·&nbsp; Enter / интервал / → напред &nbsp;·&nbsp; F цял екран</p>
     </section>
 
     <section id="comic-view" class="panel comic-view" hidden>
@@ -138,9 +159,9 @@
 
   <p class="kbd-hint" id="kbd-hint">← назад &nbsp;·&nbsp; 1–4 или А Б В Г &nbsp;·&nbsp; Enter / интервал / → напред &nbsp;·&nbsp; F цял екран</p>
 
-  <script>window.SITE_VERSION = "20261126212948";</script>
-  <script src="questions.js?v=20261126212948"></script>
-  <script src="app.js?v=20261126212948"></script>
+  <script>window.SITE_VERSION = "20261201230529";</script>
+  <script src="data.js?v=20261201230529"></script>
+  <script src="app.js?v=20261201230529"></script>
   <script>
     (function () {
       var embedded = window.SITE_VERSION;
