@@ -868,3 +868,153 @@ body.showing-comic main {
   overflow: hidden;
   text-overflow: ellipsis;
 }
+
+/* Mobile / short-landscape only. Desktop layout is unchanged. */
+@media (max-width: 800px), (orientation: landscape) and (max-height: 520px) {
+  .brand-name { display: none; }
+  .icon-btn-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+  }
+  .kbd-hint { display: none; }
+  body { overflow: auto; }
+
+  /* The HUD already shows the scene/frame label; keep the yellow badge off the picture. */
+  .comic-view .q-meta { display: none; }
+
+  body.showing-comic {
+    overflow: hidden;
+    height: 100dvh;
+    max-height: 100dvh;
+  }
+
+  body.showing-comic main {
+    justify-content: stretch;
+    align-items: stretch;
+    min-height: 0;
+    flex: 1 1 auto;
+    padding: 0.15rem calc(0.2rem + var(--safe-r)) 0.15rem calc(0.2rem + var(--safe-l));
+  }
+
+  .comic-view {
+    flex: 1 1 auto;
+    width: 100%;
+    max-width: none;
+    min-height: 0;
+    max-height: 100%;
+    overflow: hidden;
+    padding: 0.15rem 0.2rem 0.15rem;
+  }
+
+  .comic-frame {
+    flex: 1 1 auto;
+    min-height: 0;
+    width: 100%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+  }
+
+  .comic-art,
+  .comic-art.is-cover {
+    width: 100%;
+    height: 100%;
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: contain;
+  }
+
+  .comic-actions {
+    flex: 0 0 auto;
+    gap: 0.6rem;
+    padding: 0.4rem 0.25rem calc(0.45rem + var(--safe-b));
+  }
+
+  .comic-actions .btn {
+    min-height: 48px;
+    padding: 0.55rem 1.2rem;
+    font-size: 1rem;
+  }
+
+  .quiz-view {
+    flex: 1 1 auto;
+    width: 100%;
+    max-width: none;
+    min-height: 0;
+    overflow: auto;
+    padding-bottom: calc(0.7rem + var(--safe-b));
+  }
+
+  .quiz-nav .btn,
+  .explain .btn {
+    min-height: 48px;
+  }
+
+  .answer { min-height: 48px; }
+}
+
+@media (orientation: landscape) and (max-height: 520px) {
+  .top {
+    padding-top: calc(0.25rem + var(--safe-t));
+    padding-bottom: 0.25rem;
+    gap: 0.5rem;
+  }
+
+  body.showing-comic .comic-view {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-rows: minmax(0, 1fr);
+    align-items: center;
+    gap: 0.5rem;
+    flex: 1 1 auto;
+    min-height: 0;
+    max-height: 100%;
+    height: 100%;
+    padding: 0.15rem calc(0.3rem + var(--safe-r)) calc(0.3rem + var(--safe-b)) calc(0.3rem + var(--safe-l));
+  }
+
+  body.showing-comic .comic-frame {
+    grid-column: 2;
+    grid-row: 1;
+    height: 100%;
+    min-width: 0;
+    min-height: 0;
+  }
+
+  body.showing-comic .comic-actions {
+    display: contents;
+    padding: 0;
+  }
+
+  body.showing-comic .comic-actions .btn {
+    align-self: center;
+    min-height: 48px;
+    min-width: 48px;
+    padding: 0.55rem 0.9rem;
+  }
+
+  body.showing-comic #comic-back-btn { grid-column: 1; grid-row: 1; }
+  body.showing-comic #to-questions-btn { grid-column: 3; grid-row: 1; }
+
+  .quiz-view {
+    gap: 0.4rem;
+    padding: 0.4rem 0.9rem calc(0.45rem + var(--safe-b));
+    overflow: auto;
+  }
+
+  .quiz-view .question {
+    font-size: clamp(1.05rem, 4.2vh, 1.35rem);
+  }
+
+  .quiz-view .answer {
+    padding: 0.3rem 0.7rem;
+    min-height: 48px;
+    font-size: clamp(0.95rem, 3.4vh, 1.2rem);
+  }
+
+  .quiz-view .q-meta { gap: 0.3rem; }
+  .quiz-view .chip { padding: 0.12rem 0.5rem; }
+}
