@@ -17,6 +17,12 @@ const STORIES =
         "title": "Влизам ли в корабоплаването и важи ли кодексът за моята яхта?",
         "frames": [
           {
+            "webp": "images/h1-s1-k00.webp",
+            "jpg": "images/h1-s1-k00.jpg",
+            "alt": "Корица: История 1, Сцена 1 — Обхват на кодекса (КТК)",
+            "cover": true
+          },
+          {
             "webp": "images/h1-s1-k01.webp",
             "jpg": "images/h1-s1-k01.jpg",
             "alt": "Кадър 1: Васил гледа през бинокъл и казва какво иска"
@@ -186,6 +192,12 @@ const STORIES =
         "title": "Купих яхта с гръцко знаме: как да возя туристи от Бургас до Созопол?",
         "frames": [
           {
+            "webp": "images/h1-s2-k00.webp",
+            "jpg": "images/h1-s2-k00.jpg",
+            "alt": "Корица: История 1, Сцена 2 — Каботаж и български кораб",
+            "cover": true
+          },
+          {
             "webp": "images/h1-s2-k01.webp",
             "jpg": "images/h1-s2-k01.jpg",
             "alt": "Кадър 1: Васил представя по-малката лодка с гръцко знаме"
@@ -319,6 +331,12 @@ const STORIES =
         "n": 3,
         "title": "Какво трябва за капитанското?",
         "frames": [
+          {
+            "webp": "images/h1-s3-k00.webp",
+            "jpg": "images/h1-s3-k00.jpg",
+            "alt": "Корица: История 1, Сцена 3 — Капитанско свидетелство",
+            "cover": true
+          },
           {
             "webp": "images/h1-s3-k01.webp",
             "jpg": "images/h1-s3-k01.jpg",
@@ -491,6 +509,12 @@ const STORIES =
         "title": "Купих яхта в Лефкада: как да я докарам под български флаг?",
         "frames": [
           {
+            "webp": "images/h2-s1-k00.webp",
+            "jpg": "images/h2-s1-k00.jpg",
+            "alt": "Корица: История 2, Сцена 1 — Временно свидетелство",
+            "cover": true
+          },
+          {
             "webp": "images/h2-s1-k01.webp",
             "jpg": "images/h2-s1-k01.jpg",
             "alt": "Кадър 1: Васил и Филип изпращат Марио пред входа с Лек път"
@@ -620,6 +644,12 @@ const STORIES =
         "title": "Пристигнах във Варна: до кога да я впиша и мога ли, докато е още в гръцкия регистър?",
         "frames": [
           {
+            "webp": "images/h2-s2-k00.webp",
+            "jpg": "images/h2-s2-k00.jpg",
+            "alt": "Корица: История 2, Сцена 2 — Вписване в регистъра",
+            "cover": true
+          },
+          {
             "webp": "images/h2-s2-k01.webp",
             "jpg": "images/h2-s2-k01.jpg",
             "alt": "Кадър 1: кейът във Варна; Марио е свалил българското знаме и звъни на Васил: Пристигнах! Колко време имам да я впиша?"
@@ -738,6 +768,12 @@ const STORIES =
         "n": 3,
         "title": "Трябват измерване и преглед, иначе няма регистрация",
         "frames": [
+          {
+            "webp": "images/h2-s3-k00.webp",
+            "jpg": "images/h2-s3-k00.jpg",
+            "alt": "Корица: История 2, Сцена 3 — Измерване и преглед",
+            "cover": true
+          },
           {
             "webp": "images/h2-s3-k01.webp",
             "jpg": "images/h2-s3-k01.jpg",
@@ -947,6 +983,12 @@ const STORIES =
         "n": 4,
         "title": "Кой документ ми дава право да вдигна българския флаг?",
         "frames": [
+          {
+            "webp": "images/h2-s4-k00.webp",
+            "jpg": "images/h2-s4-k00.jpg",
+            "alt": "Корица: История 2, Сцена 4 — Вдигане на флага",
+            "cover": true
+          },
           {
             "webp": "images/h2-s4-k01.webp",
             "jpg": "images/h2-s4-k01.jpg",
@@ -1182,6 +1224,12 @@ const STORIES =
         "title": "Знамето е наше, а на кърмата още пише ΘΑΛΑΣΣΑ",
         "frames": [
           {
+            "webp": "images/h2-s5-k00.webp",
+            "jpg": "images/h2-s5-k00.jpg",
+            "alt": "Корица: История 2, Сцена 5 — Име и пристанище",
+            "cover": true
+          },
+          {
             "webp": "images/h2-s5-k01.webp",
             "jpg": "images/h2-s5-k01.jpg",
             "alt": "История 2, Сцена 5, кадър 1 с балончета"
@@ -1340,6 +1388,12 @@ const STORIES =
         "n": 6,
         "title": "Тръгваме на чартър: какво трябва да е на борда?",
         "frames": [
+          {
+            "webp": "images/h2-s6-k00.webp",
+            "jpg": "images/h2-s6-k00.jpg",
+            "alt": "Корица: История 2, Сцена 6 — Корабни документи",
+            "cover": true
+          },
           {
             "webp": "images/h2-s6-k01.webp",
             "jpg": "images/h2-s6-k01.jpg",
@@ -1517,6 +1571,12 @@ const STORIES =
         "title": "Мъглата и фарватерът",
         "frames": [
           {
+            "webp": "images/h3-s1-k00.webp",
+            "jpg": "images/h3-s1-k00.jpg",
+            "alt": "Корица: История 3, Сцена 1 — Видимост и фарватери",
+            "cover": true
+          },
+          {
             "webp": "images/h3-s1-k01.webp",
             "jpg": "images/h3-s1-k01.jpg",
             "alt": "Кадър 1: Бургас, гъста мъгла, Филип, Марио и Васил при ЦЕЦА на понтона"
@@ -1660,6 +1720,12 @@ const STORIES =
         "n": 2,
         "title": "Докъде стига контролът",
         "frames": [
+          {
+            "webp": "images/h3-s2-k00.webp",
+            "jpg": "images/h3-s2-k00.jpg",
+            "alt": "Корица: История 3, Сцена 2 — Морски зони",
+            "cover": true
+          },
           {
             "webp": "images/h3-s2-k01.webp",
             "jpg": "images/h3-s2-k01.jpg",
@@ -1809,6 +1875,12 @@ const STORIES =
         "n": 3,
         "title": "Котвата, глобата и джетовете",
         "frames": [
+          {
+            "webp": "images/h3-s3-k00.webp",
+            "jpg": "images/h3-s3-k00.jpg",
+            "alt": "Корица: История 3, Сцена 3 — Котвени стоянки и джетове",
+            "cover": true
+          },
           {
             "webp": "images/h3-s3-k01.webp",
             "jpg": "images/h3-s3-k01.jpg",
@@ -1986,6 +2058,12 @@ const STORIES =
         "title": "Удрям се в нещо — на кого съобщавам?",
         "frames": [
           {
+            "webp": "images/h4-s1-k00.webp",
+            "jpg": "images/h4-s1-k00.jpg",
+            "alt": "Корица: История 4, Сцена 1 — Съобщаване за препятствие",
+            "cover": true
+          },
+          {
             "webp": "images/h4-s1-k01.webp",
             "jpg": "images/h4-s1-k01.jpg",
             "alt": "История 4, Сцена 1, кадър 1 с балончета"
@@ -2059,6 +2137,12 @@ const STORIES =
         "n": 2,
         "title": "Кого да викнем — Бургас, Варна или някой трети?",
         "frames": [
+          {
+            "webp": "images/h4-s2-k00.webp",
+            "jpg": "images/h4-s2-k00.jpg",
+            "alt": "Корица: История 4, Сцена 2 — Морска администрация",
+            "cover": true
+          },
           {
             "webp": "images/h4-s2-k01.webp",
             "jpg": "images/h4-s2-k01.jpg",
@@ -2234,6 +2318,12 @@ const STORIES =
         "title": "Мейдей — а по канала пее пиян",
         "frames": [
           {
+            "webp": "images/h4-s3-k00.webp",
+            "jpg": "images/h4-s3-k00.jpg",
+            "alt": "Корица: История 4, Сцена 3 — Радиообмен",
+            "cover": true
+          },
+          {
             "webp": "images/h4-s3-k01.webp",
             "jpg": "images/h4-s3-k01.jpg",
             "alt": "История 4, Сцена 3, кадър 1 с балончета"
@@ -2281,6 +2371,12 @@ const STORIES =
         "n": 4,
         "title": "Яхтата потъва — кой решава и какво вземаме?",
         "frames": [
+          {
+            "webp": "images/h4-s4-k00.webp",
+            "jpg": "images/h4-s4-k00.jpg",
+            "alt": "Корица: История 4, Сцена 4 — Правомощия на капитана",
+            "cover": true
+          },
           {
             "webp": "images/h4-s4-k01.webp",
             "jpg": "images/h4-s4-k01.jpg",
@@ -2380,6 +2476,12 @@ const STORIES =
         "n": 5,
         "title": "Спасяват ги — а пияният плаща",
         "frames": [
+          {
+            "webp": "images/h4-s5-k00.webp",
+            "jpg": "images/h4-s5-k00.jpg",
+            "alt": "Корица: История 4, Сцена 5 — Глоби за радиообмен",
+            "cover": true
+          },
           {
             "webp": "images/h4-s5-k01.webp",
             "jpg": "images/h4-s5-k01.jpg",
@@ -2481,6 +2583,12 @@ const STORIES =
         "n": 1,
         "title": "Катамаранът прелива, а собственикът пуши",
         "frames": [
+          {
+            "webp": "images/h5-s1-k00.webp",
+            "jpg": "images/h5-s1-k00.jpg",
+            "alt": "Корица: История 5, Сцена 1 — Зареждане с гориво",
+            "cover": true
+          },
           {
             "webp": "images/h5-s1-k01.webp",
             "jpg": "images/h5-s1-k01.jpg",
@@ -2585,6 +2693,12 @@ const STORIES =
         "n": 2,
         "title": "Петно по водата: някой мие нефта в морето",
         "frames": [
+          {
+            "webp": "images/h5-s2-k00.webp",
+            "jpg": "images/h5-s2-k00.jpg",
+            "alt": "Корица: История 5, Сцена 2 — Замърсяване с нефт",
+            "cover": true
+          },
           {
             "webp": "images/h5-s2-k01.webp",
             "jpg": "images/h5-s2-k01.jpg",
@@ -2720,6 +2834,12 @@ const STORIES =
         "title": "Онзи от джета чисти бутилките си в морето",
         "frames": [
           {
+            "webp": "images/h5-s3-k00.webp",
+            "jpg": "images/h5-s3-k00.jpg",
+            "alt": "Корица: История 5, Сцена 3 — Боклук в морето",
+            "cover": true
+          },
+          {
             "webp": "images/h5-s3-k01.webp",
             "jpg": "images/h5-s3-k01.jpg",
             "alt": "История 5, Сцена 3, кадър 1 с балончета"
@@ -2853,6 +2973,12 @@ const STORIES =
         "n": 4,
         "title": "Малка второстепенна случка",
         "frames": [
+          {
+            "webp": "images/h5-s4-k00.webp",
+            "jpg": "images/h5-s4-k00.jpg",
+            "alt": "Корица: История 5, Сцена 4 — Глоби по КТК",
+            "cover": true
+          },
           {
             "webp": "images/h5-s4-k01.webp",
             "jpg": "images/h5-s4-k01.jpg",

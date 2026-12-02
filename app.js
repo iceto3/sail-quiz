@@ -302,6 +302,9 @@
     els.comicSource.srcset = asset(s.frame.webp);
     els.comicImg.src = asset(s.frame.jpg);
     els.comicImg.alt = s.frame.alt || label;
+    const isCover = !!s.frame.cover;
+    els.comicImg.classList.toggle("is-cover", isCover);
+    els.comicView.classList.toggle("showing-cover", isCover);
     const lastFrame = s.frameIndex === s.frameTotal - 1;
     const isLastSlide = state.slide === state.slides.length - 1;
     const next = state.slides[state.slide + 1];

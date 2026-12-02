@@ -679,6 +679,29 @@ body.showing-comic main {
   }
 }
 
+/* The title is already printed on the cover; keep the overlay chip off the picture. The HUD still shows the indicator. */
+.comic-view.showing-cover .q-meta {
+  display: none;
+}
+
+/* Portrait scene covers: fit inside the same comic card, keep 16:9 frames unchanged. */
+.comic-art.is-cover {
+  width: auto;
+  height: auto;
+  max-width: 100%;
+  max-height: calc(100dvh - 6.6rem);
+  object-fit: contain;
+}
+
+@media (max-width: 800px) {
+  .comic-art.is-cover {
+    width: auto;
+    height: auto;
+    max-width: 100%;
+    max-height: calc(100dvh - 6.6rem);
+  }
+}
+
 
 .comic-actions {
   display: flex;
