@@ -181,10 +181,54 @@
     el.focus();
   }
 
-  function syncAppVh() {
-    const vv = window.visualViewport;
-    const h = Math.round(vv && vv.height ? vv.height : window.innerHeight);
-    document.documentElement.style.setProperty("--app-vh", h + "px");
+  function isIOSLike() {
+    const ua = navigator.userAgent || "";
+    if (/iP(hone|od|ad)/.test(ua)) return true;
+    if (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1) return true;
+    return false;
+  }
+
+  function canUseFullscreen() {
+    const root = document.documentElement;
+    if (!(root.requestFullscreen || root.webkitRequestFullscreen)) return false;
+    if (isIOSLike()) return false;
+    return true;
+  }
+
+  let suppressClickUntil = 0;
+  let suppressForwardUntil = 0;
+
+  function swallowGhostClick(ms) {
+    suppressClickUntil = Date.now() + ms;
+  }
+
+  function isInteractiveTarget(el) {
+    if (!el || !el.closest) return false;
+    return !!el.closest("button, a, input, textarea, select, label, .answer");
+  }
+
+  function setFrameImage(frame) {
+    const webp = asset(frame.webp);
+    const jpg = asset(frame.jpg);
+    if (els.comicSource) els.comicSource.srcset = webp;
+    els.comicImg.onerror = function () {
+      els.comicImg.onerror = null;
+      els.comicImg.src = jpg;
+    };
+    els.comicImg.src = webp;
+    const picture = els.comicImg.closest("picture");
+    if (picture && els.comicSource && els.comicSource.parentNode === picture) {
+      picture.insertBefore(els.comicSource, els.comicImg);
+    }
+  }
+
+  function preloadNeighborFrames() {
+    [state.slide - 1, state.slide + 1].forEach((i) => {
+      const s = state.slides[i];
+      if (!s || s.type !== "frame" || !s.frame) return;
+      const img = new Image();
+      img.src = asset(s.frame.webp);
+    });
   }
 
   function countAnswered() {
@@ -313,8 +357,7 @@
   function showFrame(s) {
     const label = locationLabel(s);
     els.comicChip.textContent = label;
-    els.comicSource.srcset = asset(s.frame.webp);
-    els.comicImg.src = asset(s.frame.jpg);
+    setFrameImage(s.frame);
     els.comicImg.alt = s.frame.alt || label;
     const isCover = !!s.frame.cover;
     els.comicImg.classList.toggle("is-cover", isCover);
@@ -336,6 +379,7 @@
     if (firstQ >= 0) state.index = firstQ;
     updateProgress(true);
     show("comic");
+    preloadNeighborFrames();
     focusIfKeyboard(els.toQuestionsBtn);
   }
 
@@ -385,7 +429,7 @@
       els.explain.hidden = false;
       els.answers.classList.add("is-locked");
       updateProgress(false);
-      els.nextBtn.focus();
+      focusIfKeyboard(els.nextBtn);
     } else {
       els.explain.hidden = true;
     }
@@ -440,11 +484,17 @@
     els.explainText.textContent = q.explanation;
     els.explain.hidden = false;
     updateProgress(false);
-    els.nextBtn.focus();
+    focusIfKeyboard(els.nextBtn);
+    swallowGhostClick(400);
+    suppressForwardUntil = Date.now() + 400;
     persist();
   }
 
+  let lastNavAt = 0;
   function goForward() {
+    if (Date.now() < suppressForwardUntil) return;
+    if (Date.now() - lastNavAt < 80) return;
+    lastNavAt = Date.now();
     const s = currentSlide();
     if (!s) return;
     if (s.type === "question" && !state.locked) return;
@@ -457,7 +507,9 @@
   }
 
   function goBack() {
+    if (Date.now() - lastNavAt < 80) return;
     if (state.slide <= 0) return;
+    lastNavAt = Date.now();
     state.slide -= 1;
     renderSlide();
   }
@@ -480,11 +532,12 @@
     els.retryWrongBtn.hidden = state.missed.length === 0;
     show("end");
     try { localStorage.removeItem(STORAGE_KEY); } catch (e) { /* ignore */ }
-    if (state.missed.length) els.retryWrongBtn.focus();
-    else els.restartBtn.focus();
+    if (state.missed.length) focusIfKeyboard(els.retryWrongBtn);
+    else focusIfKeyboard(els.restartBtn);
   }
 
   function toggleFullscreen() {
+    if (!canUseFullscreen()) return;
     const root = document.documentElement;
     if (!document.fullscreenElement && !document.webkitFullscreenElement) {
       const req = root.requestFullscreen || root.webkitRequestFullscreen;
@@ -499,7 +552,7 @@
     fillMenu(els.menuNav);
     els.menuPanel.hidden = false;
     els.menuBtn.setAttribute("aria-expanded", "true");
-    els.menuCloseBtn.focus();
+    focusIfKeyboard(els.menuCloseBtn);
   }
 
   function closeMenu() {
@@ -594,17 +647,23 @@
     if (e.target === els.menuPanel) closeMenu();
   });
 
+  if (els.fsBtn && !canUseFullscreen()) {
+    els.fsBtn.hidden = true;
+    els.fsBtn.setAttribute("aria-hidden", "true");
+    els.fsBtn.tabIndex = -1;
+  }
+
   let swipeStartX = 0;
   let swipeStartY = 0;
   let swipeTracking = false;
-  let swipeIgnoreClickUntil = 0;
+  let swipeFromInteractive = false;
   const SWIPE_THRESH = 50;
 
   function onComicCoverActivate(e) {
     if (els.comicView.hidden) return;
     if (!els.comicView.classList.contains("showing-cover")) return;
     if (e.target.closest && e.target.closest("button")) return;
-    if (Date.now() < swipeIgnoreClickUntil) return;
+    if (Date.now() < suppressClickUntil) return;
     e.preventDefault();
     goForward();
   }
@@ -621,37 +680,65 @@
     return false;
   }
 
-  document.addEventListener("touchstart", (e) => {
-    if (!swipeTargetActive() || e.touches.length !== 1) {
+  document.addEventListener("click", (e) => {
+    if (Date.now() >= suppressClickUntil) return;
+    e.preventDefault();
+    e.stopPropagation();
+  }, true);
+
+  function beginSwipe(x, y, target) {
+    if (!swipeTargetActive()) {
       swipeTracking = false;
       return;
     }
-    swipeStartX = e.touches[0].clientX;
-    swipeStartY = e.touches[0].clientY;
+    swipeStartX = x;
+    swipeStartY = y;
+    swipeFromInteractive = isInteractiveTarget(target);
     swipeTracking = true;
-  }, { passive: true });
+  }
 
-  document.addEventListener("touchend", (e) => {
+  function endSwipe(x, y) {
     if (!swipeTracking) return;
     swipeTracking = false;
     if (!swipeTargetActive()) return;
-    const t = e.changedTouches && e.changedTouches[0];
-    if (!t) return;
-    const dx = t.clientX - swipeStartX;
-    const dy = t.clientY - swipeStartY;
+    if (swipeFromInteractive) return;
+    const dx = x - swipeStartX;
+    const dy = y - swipeStartY;
     if (Math.abs(dx) < SWIPE_THRESH) return;
-    if (Math.abs(dx) <= Math.abs(dy)) return;
-    swipeIgnoreClickUntil = Date.now() + 400;
+    if (Math.abs(dx) <= Math.abs(dy) * 1.25) return;
+    swallowGhostClick(450);
     if (dx < 0) goForward();
     else goBack();
+  }
+
+  document.addEventListener("touchstart", (e) => {
+    if (!e.touches || e.touches.length !== 1) {
+      swipeTracking = false;
+      return;
+    }
+    beginSwipe(e.touches[0].clientX, e.touches[0].clientY, e.target);
   }, { passive: true });
 
-  syncAppVh();
-  window.addEventListener("resize", syncAppVh);
-  if (window.visualViewport) {
-    window.visualViewport.addEventListener("resize", syncAppVh);
-    window.visualViewport.addEventListener("scroll", syncAppVh);
-  }
+  document.addEventListener("touchend", (e) => {
+    const t = e.changedTouches && e.changedTouches[0];
+    if (!t) {
+      swipeTracking = false;
+      return;
+    }
+    endSwipe(t.clientX, t.clientY);
+  }, { passive: true });
+
+  document.addEventListener("pointerdown", (e) => {
+    if (e.pointerType === "mouse") return;
+    if (e.isPrimary === false) return;
+    beginSwipe(e.clientX, e.clientY, e.target);
+  }, { passive: true });
+
+  document.addEventListener("pointerup", (e) => {
+    if (e.pointerType === "mouse") return;
+    if (e.isPrimary === false) return;
+    endSwipe(e.clientX, e.clientY);
+  }, { passive: true });
 
   document.addEventListener("keydown", (e) => {
     if (e.altKey || e.ctrlKey || e.metaKey) return;

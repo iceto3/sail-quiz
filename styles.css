@@ -32,10 +32,14 @@
 
 *, *::before, *::after { box-sizing: border-box; }
 
+[hidden] { display: none !important; }
+#fs-btn[hidden], .icon-btn[hidden] { display: none !important; }
+
 html, body {
   margin: 0;
   padding: 0;
   min-height: 100%;
+  overscroll-behavior: none;
   background: var(--bg);
   color: var(--text);
   font-family: "Sofia Sans", "Segoe UI", "Noto Sans", "Helvetica Neue", sans-serif;
@@ -207,6 +211,7 @@ body {
   cursor: pointer;
   min-height: 2.75rem;
   -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
 }
 
 .icon-btn svg { font-size: 1.25em; display: block; }
@@ -348,6 +353,7 @@ main {
   color: var(--text);
   background: var(--card-2);
   -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
   transition: transform 0.12s ease, background 0.15s ease, border-color 0.15s ease;
 }
 
@@ -465,6 +471,7 @@ main {
   height: auto;
   box-shadow: var(--shadow);
   -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
   transition: background 0.18s ease, border-color 0.18s ease, transform 0.12s ease, opacity 0.18s ease;
 }
 
@@ -889,10 +896,8 @@ body.showing-comic main {
     overflow: hidden;
     height: 100dvh;
     height: 100svh;
-    height: var(--app-vh, 100svh);
     max-height: 100dvh;
     max-height: 100svh;
-    max-height: var(--app-vh, 100svh);
   }
 
   body.showing-comic main {
@@ -929,6 +934,17 @@ body.showing-comic main {
     max-width: 100%;
     max-height: 100%;
     object-fit: contain;
+    -webkit-touch-callout: none;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  .comic-view {
+    touch-action: manipulation;
+  }
+
+  .quiz-view .answers {
+    touch-action: pan-y;
   }
 
   .comic-actions {
@@ -965,10 +981,8 @@ body.showing-comic main {
     overflow: hidden;
     height: 100dvh;
     height: 100svh;
-    height: var(--app-vh, 100svh);
     max-height: 100dvh;
     max-height: 100svh;
-    max-height: var(--app-vh, 100svh);
   }
 
   body.showing-quiz main {
