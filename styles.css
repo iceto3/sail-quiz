@@ -1011,9 +1011,22 @@ body.showing-comic main {
 
   .quiz-view .answers {
     flex: 1 1 auto;
+    flex-shrink: 1;
     min-height: 0;
     overflow: auto;
     -webkit-overflow-scrolling: touch;
+    grid-template-columns: 1fr;
+    grid-auto-rows: min-content;
+    align-content: start;
+    align-items: start;
+  }
+
+  .quiz-view .answer {
+    flex: none;
+    height: auto;
+    min-height: max(48px, min-content);
+    overflow: visible;
+    align-self: start;
   }
 
   .quiz-view .quiz-nav,
@@ -1025,8 +1038,6 @@ body.showing-comic main {
   .explain .btn {
     min-height: 48px;
   }
-
-  .answer { min-height: 48px; }
 }
 
 @media (orientation: landscape) and (max-height: 520px) {
@@ -1086,7 +1097,7 @@ body.showing-comic main {
 
   .quiz-view .answer {
     padding: 0.3rem 0.7rem;
-    min-height: 48px;
+    min-height: max(48px, min-content);
     font-size: clamp(0.95rem, 3.4vh, 1.2rem);
   }
 
