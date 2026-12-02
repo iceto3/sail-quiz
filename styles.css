@@ -939,13 +939,54 @@ body.showing-comic main {
     font-size: 1rem;
   }
 
+  .picker-story-btn,
+  .menu-story-btn {
+    min-height: 44px;
+    padding: 0.5rem 0.15rem;
+    display: flex;
+    align-items: center;
+  }
+
+  body.showing-quiz {
+    overflow: hidden;
+    height: 100dvh;
+    max-height: 100dvh;
+  }
+
+  body.showing-quiz main {
+    justify-content: stretch;
+    align-items: stretch;
+    min-height: 0;
+    flex: 1 1 auto;
+  }
+
   .quiz-view {
     flex: 1 1 auto;
     width: 100%;
     max-width: none;
     min-height: 0;
+    max-height: 100%;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    padding-bottom: calc(0.55rem + var(--safe-b));
+  }
+
+  .quiz-view .q-meta,
+  .quiz-view .question {
+    flex: 0 0 auto;
+  }
+
+  .quiz-view .answers {
+    flex: 1 1 auto;
+    min-height: 0;
     overflow: auto;
-    padding-bottom: calc(0.7rem + var(--safe-b));
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .quiz-view .quiz-nav,
+  .quiz-view .explain {
+    flex: 0 0 auto;
   }
 
   .quiz-nav .btn,
@@ -1002,7 +1043,7 @@ body.showing-comic main {
   .quiz-view {
     gap: 0.4rem;
     padding: 0.4rem 0.9rem calc(0.45rem + var(--safe-b));
-    overflow: auto;
+    overflow: hidden;
   }
 
   .quiz-view .question {

@@ -170,6 +170,7 @@
     els.endView.hidden = view !== "end";
     els.hud.hidden = view !== "quiz" && view !== "comic";
     document.body.classList.toggle("showing-comic", view === "comic");
+    document.body.classList.toggle("showing-quiz", view === "quiz");
     if (view === "start") closeMenu();
   }
 
