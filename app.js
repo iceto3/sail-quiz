@@ -78,17 +78,17 @@
   }
 
   function scenesForScope(scope) {
-    if (!scope || scope.type === "all") return allScenes();
+    const all = allScenes();
+    if (!scope || scope.type === "all") return all;
     if (scope.type === "story") {
-      const story = STORIES.find((s) => s.id === scope.storyId);
-      return story ? story.scenes.map((scene) => ({ story, scene })) : [];
+      const idx = all.findIndex((p) => p.story.id === scope.storyId);
+      return idx >= 0 ? all.slice(idx) : all;
     }
     if (scope.type === "scene") {
-      const story = STORIES.find((s) => s.id === scope.storyId);
-      const scene = story && story.scenes.find((s) => s.id === scope.sceneId);
-      return story && scene ? [{ story, scene }] : [];
+      const idx = all.findIndex((p) => p.story.id === scope.storyId && p.scene.id === scope.sceneId);
+      return idx >= 0 ? all.slice(idx) : all;
     }
-    return allScenes();
+    return all;
   }
 
   function questionsFromScenes(pairs) {
@@ -172,6 +172,19 @@
     document.body.classList.toggle("showing-comic", view === "comic");
     document.body.classList.toggle("showing-quiz", view === "quiz");
     if (view === "start") closeMenu();
+  }
+
+
+  function focusIfKeyboard(el) {
+    if (!el) return;
+    if (window.matchMedia && window.matchMedia("(pointer: coarse)").matches) return;
+    el.focus();
+  }
+
+  function syncAppVh() {
+    const vv = window.visualViewport;
+    const h = Math.round(vv && vv.height ? vv.height : window.innerHeight);
+    document.documentElement.style.setProperty("--app-vh", h + "px");
   }
 
   function countAnswered() {
@@ -323,7 +336,7 @@
     if (firstQ >= 0) state.index = firstQ;
     updateProgress(true);
     show("comic");
-    els.toQuestionsBtn.focus();
+    focusIfKeyboard(els.toQuestionsBtn);
   }
 
   function renderQuestion() {
@@ -580,6 +593,65 @@
   els.menuPanel.addEventListener("click", (e) => {
     if (e.target === els.menuPanel) closeMenu();
   });
+
+  let swipeStartX = 0;
+  let swipeStartY = 0;
+  let swipeTracking = false;
+  let swipeIgnoreClickUntil = 0;
+  const SWIPE_THRESH = 50;
+
+  function onComicCoverActivate(e) {
+    if (els.comicView.hidden) return;
+    if (!els.comicView.classList.contains("showing-cover")) return;
+    if (e.target.closest && e.target.closest("button")) return;
+    if (Date.now() < swipeIgnoreClickUntil) return;
+    e.preventDefault();
+    goForward();
+  }
+
+  els.comicFrame = els.comicImg && els.comicImg.closest(".comic-frame");
+  if (els.comicFrame) {
+    els.comicFrame.addEventListener("click", onComicCoverActivate);
+  }
+
+  function swipeTargetActive() {
+    if (!els.menuPanel.hidden) return false;
+    if (!els.comicView.hidden) return true;
+    if (!els.quizView.hidden) return true;
+    return false;
+  }
+
+  document.addEventListener("touchstart", (e) => {
+    if (!swipeTargetActive() || e.touches.length !== 1) {
+      swipeTracking = false;
+      return;
+    }
+    swipeStartX = e.touches[0].clientX;
+    swipeStartY = e.touches[0].clientY;
+    swipeTracking = true;
+  }, { passive: true });
+
+  document.addEventListener("touchend", (e) => {
+    if (!swipeTracking) return;
+    swipeTracking = false;
+    if (!swipeTargetActive()) return;
+    const t = e.changedTouches && e.changedTouches[0];
+    if (!t) return;
+    const dx = t.clientX - swipeStartX;
+    const dy = t.clientY - swipeStartY;
+    if (Math.abs(dx) < SWIPE_THRESH) return;
+    if (Math.abs(dx) <= Math.abs(dy)) return;
+    swipeIgnoreClickUntil = Date.now() + 400;
+    if (dx < 0) goForward();
+    else goBack();
+  }, { passive: true });
+
+  syncAppVh();
+  window.addEventListener("resize", syncAppVh);
+  if (window.visualViewport) {
+    window.visualViewport.addEventListener("resize", syncAppVh);
+    window.visualViewport.addEventListener("scroll", syncAppVh);
+  }
 
   document.addEventListener("keydown", (e) => {
     if (e.altKey || e.ctrlKey || e.metaKey) return;

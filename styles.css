@@ -888,7 +888,11 @@ body.showing-comic main {
   body.showing-comic {
     overflow: hidden;
     height: 100dvh;
+    height: 100svh;
+    height: var(--app-vh, 100svh);
     max-height: 100dvh;
+    max-height: 100svh;
+    max-height: var(--app-vh, 100svh);
   }
 
   body.showing-comic main {
@@ -929,6 +933,9 @@ body.showing-comic main {
 
   .comic-actions {
     flex: 0 0 auto;
+    flex-shrink: 0;
+    position: relative;
+    z-index: 3;
     gap: 0.6rem;
     padding: 0.4rem 0.25rem calc(0.45rem + var(--safe-b));
   }
@@ -937,6 +944,13 @@ body.showing-comic main {
     min-height: 48px;
     padding: 0.55rem 1.2rem;
     font-size: 1rem;
+  }
+
+  .comic-frame {
+    cursor: pointer;
+  }
+  .comic-view:not(.showing-cover) .comic-frame {
+    cursor: default;
   }
 
   .picker-story-btn,
@@ -950,7 +964,11 @@ body.showing-comic main {
   body.showing-quiz {
     overflow: hidden;
     height: 100dvh;
+    height: 100svh;
+    height: var(--app-vh, 100svh);
     max-height: 100dvh;
+    max-height: 100svh;
+    max-height: var(--app-vh, 100svh);
   }
 
   body.showing-quiz main {
@@ -1032,6 +1050,8 @@ body.showing-comic main {
 
   body.showing-comic .comic-actions .btn {
     align-self: center;
+    position: relative;
+    z-index: 3;
     min-height: 48px;
     min-width: 48px;
     padding: 0.55rem 0.9rem;
