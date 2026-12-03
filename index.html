@@ -8,6 +8,7 @@
   <meta http-equiv="Pragma" content="no-cache">
   <meta http-equiv="Expires" content="0">
   <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="40 БТ">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="robots" content="noindex, nofollow, noarchive, nosnippet">
   <meta name="googlebot" content="noindex, nofollow">
@@ -65,9 +66,12 @@
       if (window.visualViewport) window.visualViewport.addEventListener("resize", setH);
     })();
   </script>
-  <link rel="stylesheet" href="fonts.css?v=20261203141012">
-  <link rel="stylesheet" href="styles.css?v=20261203141012">
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%0707111f' stroke='%23f0c75e' stroke-width='3'/%3E%3Cpath d='M32 8 L36 32 L32 56 L28 32 Z M8 32 L32 28 L56 32 L32 36 Z' fill='%23f0c75e'/%3E%3Ccircle cx='32' cy='32' r='4' fill='%23fff'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="fonts.css?v=20261203181830">
+  <link rel="stylesheet" href="styles.css?v=20261203181830">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="favicon.ico" sizes="any">
 </head>
 <body>
   <div class="bg" aria-hidden="true">
@@ -98,7 +102,7 @@
   </div>
 
   <header class="top">
-    <div class="brand">
+    <a class="brand" href="#/" id="brand-link" aria-label="Начало">
       <span class="brand-mark" aria-hidden="true">
         <svg viewBox="0 0 32 32" width="1em" height="1em">
           <circle cx="16" cy="16" r="14.5" fill="none" stroke="currentColor" stroke-width="1.6"/>
@@ -108,7 +112,7 @@
         </svg>
       </span>
       <span class="brand-name">Курс ветроходство</span>
-    </div>
+    </a>
 
     <div class="hud" id="hud" hidden>
       <div class="progress-block">
@@ -117,12 +121,27 @@
         </div>
         <div class="bar" aria-hidden="true"><div class="bar-fill" id="bar-fill"></div></div>
       </div>
-      <div class="score-pill" aria-live="polite">
+      <div class="score-pill" id="score-pill" aria-live="polite">
         Верни <strong id="score-value">0</strong>
+      </div>
+      <div class="score-pill tally-pill" id="tally-pill" hidden aria-live="polite">
+        <span class="tally-yes">✓ <strong id="tally-yes">0</strong></span>
+        <span class="tally-no">✗ <strong id="tally-no">0</strong></span>
+      </div>
+      <div class="score-pill timer-pill" id="timer-pill" hidden role="timer" aria-live="off">
+        <svg viewBox="0 0 24 24" width="1em" height="1em" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="13" r="8"/><path d="M12 9 V13 L15 15 M9 2 H15"/></svg>
+        <strong id="timer-value">60:00</strong>
       </div>
     </div>
 
-    <button type="button" class="icon-btn" id="menu-btn" title="Меню" aria-label="Меню" aria-expanded="false" aria-controls="menu-panel">
+    <button type="button" class="icon-btn" id="home-btn" title="Начало" aria-label="Начало" hidden>
+      <svg viewBox="0 0 24 24" width="1em" height="1em" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M3 11 L12 3.5 L21 11 M5.5 9.5 V20 H10 V14.5 H14 V20 H18.5 V9.5"/>
+      </svg>
+      <span class="icon-btn-label">Начало</span>
+    </button>
+
+    <button type="button" class="icon-btn" id="menu-btn" hidden title="Меню" aria-label="Меню" aria-expanded="false" aria-controls="menu-panel">
       <svg viewBox="0 0 24 24" width="1em" height="1em" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
         <path d="M4 7 H20 M4 12 H20 M4 17 H20"/>
       </svg>
@@ -151,10 +170,154 @@
   </div>
 
   <main>
-    <section id="start-view" class="panel start-view">
-      <p class="eyebrow">Тест към курса</p>
-      <h1 class="start-title">Курс ветроходство</h1>
-      <p class="start-lead">Пет истории на кадри, после въпросите към всяка сцена. Един кадър или един въпрос наведнъж, с кратко обяснение след всеки отговор.</p>
+    <section id="home-view" class="panel home-view">
+      <div class="home-visual">
+      <div class="home-intro">
+        <span class="home-intro-photo">
+          <picture>
+            <source type="image/webp" srcset="images/author-160.webp?v=20261203181830 160w, images/author-320.webp?v=20261203181830 320w" sizes="72px">
+            <img src="images/author.jpg?v=20261203181830" width="160" height="160" alt="Христо" decoding="async">
+          </picture>
+        </span>
+        <p class="home-intro-text">Хей, здравейте! Аз съм Христо, част от екипа на SailWithMe. Разработих това приложение, за да ви улесня обучението. Успех!</p>
+      </div>
+      <figure class="home-hero">
+        <picture>
+          <source type="image/webp" srcset="images/welcome-crew-640.webp?v=20261203181830 640w, images/welcome-crew.webp?v=20261203181830 1080w" sizes="(max-width: 800px) 60vw, 34vw">
+          <img src="images/welcome-crew.jpg?v=20261203181830" width="1080" height="1080" alt="Екипажът на яхтата — Sail with me" decoding="async">
+        </picture>
+      </figure>
+      </div>
+      <div class="home-body">
+        <h1 class="home-title">Водач на кораб до 40 БТ</h1>
+        <p class="home-welcome">Вие сте попаднали тук, защото сте се записали на организираната от SailWithMe предварителна подготовка за водач на плавателен съд до 40 БТ. Възприемайте този сайт като своето учебно помагало, което ще ви улесни подготовката.</p>
+        <nav class="home-tiles" aria-label="Раздели">
+          <a class="tile" href="#/comics" id="tile-comics">
+            <span class="tile-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 12 H12 M12 4 V20 M12 9 H21"/></svg>
+            </span>
+            <span class="tile-text"><span class="tile-title">Комикс история по КТК</span><span class="tile-sub" id="tile-comics-sub">Учиш част от темата „Кодекс на търговското корабоплаване“ (КТК) по забавен начин</span></span>
+          </a>
+          <a class="tile" href="#/practice" id="tile-practice">
+            <span class="tile-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6 H20 M4 12 H14 M4 18 H11"/><path d="M15 17 L17.5 19.5 L21.5 14.5"/></svg>
+            </span>
+            <span class="tile-text"><span class="tile-title">Тренировка</span><span class="tile-sub" id="tile-practice-sub">Всички въпроси по теми</span></span>
+          </a>
+          <a class="tile" href="#/exam" id="tile-exam">
+            <span class="tile-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="13" r="8"/><path d="M12 9 V13 L15 15 M9 2 H15"/></svg>
+            </span>
+            <span class="tile-text"><span class="tile-title">Изпит за време</span><span class="tile-sub" id="tile-exam-sub">60 въпроса · 60 минути · до 9 грешки</span></span>
+          </a>
+        </nav>
+      </div>
+    </section>
+
+    <section id="setup-view" class="panel setup-view" hidden>
+      <div class="setup-head">
+        <div class="seg" role="tablist" aria-label="Режим">
+          <button type="button" class="seg-btn" id="mode-practice" role="tab" aria-selected="true">Тренировка</button>
+          <button type="button" class="seg-btn" id="mode-exam" role="tab" aria-selected="false">Изпит за време</button>
+        </div>
+        <p class="setup-lead" id="setup-lead"></p>
+        <p class="setup-reset-done" id="reset-done" hidden>Готово, започваш отначало</p>
+      </div>
+      <div class="setup-resume" id="setup-resume" hidden>
+        <p class="setup-resume-text" id="setup-resume-text"></p>
+        <div class="setup-resume-actions">
+          <button type="button" class="btn primary" id="resume-btn">Продължи</button>
+          <button type="button" class="btn ghost" id="discard-btn">Откажи</button>
+        </div>
+      </div>
+      <div class="setup-scroll">
+        <div class="topic-list" id="topic-list" role="group" aria-label="Теми"></div>
+        <div class="setup-options" id="practice-options">
+          <span class="opt-label">Подредба</span>
+          <div class="seg seg-small" role="radiogroup" aria-label="Подредба">
+            <button type="button" class="seg-btn" id="order-number" role="radio" aria-checked="true">По номер</button>
+            <button type="button" class="seg-btn" id="order-shuffle" role="radio" aria-checked="false">Разбъркани</button>
+          </div>
+        </div>
+        <div class="exam-history" id="exam-history" hidden></div>
+      </div>
+      <div class="setup-foot">
+        <p class="setup-count" id="setup-count"></p>
+        <div class="setup-foot-actions">
+          <button type="button" class="btn" id="reset-btn">Изчисти</button>
+          <button type="button" class="btn ghost" id="wrong-only-btn" hidden>Само грешните ми</button>
+          <button type="button" class="btn primary" id="setup-start-btn">Започни</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="test-view" class="panel quiz-view test-view" hidden>
+      <div class="q-meta">
+        <span class="chip scene" id="t-topic-chip">Тема</span>
+        <span class="chip exam" id="t-num-chip">Въпрос 1</span>
+      </div>
+      <h2 class="question" id="t-question"></h2>
+      <button type="button" class="q-figure" id="t-figure" hidden aria-label="Увеличи картинката">
+        <img id="t-figure-img" alt="">
+      </button>
+      <p class="q-figure-note" id="t-figure-note" hidden>Въпрос с картинка — вижте я в учебния материал.</p>
+      <div class="answers" id="t-answers" role="group" aria-label="Отговори"></div>
+      <div class="quiz-nav">
+        <button type="button" class="btn ghost" id="t-back-btn">Назад</button>
+      </div>
+      <div class="explain" id="t-verdict" hidden>
+        <div class="explain-body">
+          <p class="explain-kicker" id="t-verdict-kicker"></p>
+          <p class="explain-text" id="t-explain-text" hidden></p>
+        </div>
+        <button type="button" class="btn primary" id="t-next-btn">Напред</button>
+      </div>
+      <div class="exam-nav" id="t-exam-nav" hidden>
+        <button type="button" class="btn ghost" id="t-prev-btn" aria-label="Предишен въпрос">‹ Назад</button>
+        <button type="button" class="btn ghost exam-grid-btn" id="t-grid-btn">Преглед</button>
+        <button type="button" class="btn primary" id="t-fwd-btn">Напред ›</button>
+      </div>
+    </section>
+
+    <section id="grid-view" class="panel grid-view" hidden>
+      <div class="grid-head">
+        <h2 class="grid-title">Преглед на изпита</h2>
+        <p class="grid-lead" id="grid-lead"></p>
+      </div>
+      <div class="q-grid" id="q-grid"></div>
+      <div class="grid-actions">
+        <button type="button" class="btn ghost" id="grid-close-btn">Обратно към въпроса</button>
+        <button type="button" class="btn primary" id="grid-submit-btn">Предай изпита</button>
+      </div>
+    </section>
+
+    <section id="result-view" class="panel end-view result-view" hidden>
+      <p class="eyebrow" id="r-eyebrow">Резултат</p>
+      <p class="result-verdict" id="r-verdict" hidden></p>
+      <p class="end-score" aria-live="polite">
+        <span id="r-correct">0</span><span class="end-slash"> / </span><span id="r-total">0</span>
+      </p>
+      <p class="end-message" id="r-message"></p>
+      <div class="end-actions">
+        <button type="button" class="btn primary" id="r-retry-btn">Повтори само грешните</button>
+        <button type="button" class="btn ghost" id="r-review-btn" hidden>Преглед на грешките</button>
+        <button type="button" class="btn ghost" id="r-again-btn">Нов тест</button>
+        <a class="btn ghost" href="#/" id="r-home-btn">Начало</a>
+      </div>
+    </section>
+
+    <section id="review-view" class="panel review-view" hidden>
+      <div class="review-head">
+        <h2 class="grid-title" id="review-title">Грешките от изпита</h2>
+        <a class="btn ghost" href="#/result" id="review-back-btn">Към резултата</a>
+      </div>
+      <ol class="review-list" id="review-list"></ol>
+    </section>
+
+    <section id="start-view" class="panel start-view" hidden>
+      <p class="eyebrow">Тест към курса · КТК</p>
+      <h1 class="start-title">Комикс история</h1>
+      <p class="start-lead">Пет истории на кадри, после въпросите към всяка сцена. Един кадър или един въпрос наведнъж, с кратко обяснение след всеки отговор. Историите са по Кодекса на търговското корабоплаване (КТК) и ти помагат да научиш част от изпитните теми по него.</p>
       <div class="start-actions">
         <button type="button" class="btn primary" id="start-btn">Започни отначало</button>
         <button type="button" class="btn ghost" id="continue-btn" hidden>Продължи</button>
@@ -211,11 +374,44 @@
     </section>
   </main>
 
+  <div class="practice-note" id="practice-note" hidden role="dialog" aria-modal="true" aria-labelledby="practice-note-text">
+    <div class="practice-note-card">
+      <div class="practice-note-text" id="practice-note-text">
+        <p class="practice-note-line"><svg class="lock-icon lock-icon-closed" viewBox="0 0 24 24" width="1em" height="1em" aria-hidden="true" focusable="false"><path d="M8 11V7.2a4 4 0 0 1 8 0V11" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"/><rect x="5.25" y="11" width="13.5" height="10" rx="2.2" fill="none" stroke="currentColor" stroke-width="1.85"/><path d="M12 14.35v2.5" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round"/></svg><span>Заключените теми са тези, които все още не сме минали.</span></p>
+        <p class="practice-note-line"><svg class="lock-icon lock-icon-open" viewBox="0 0 24 24" width="1em" height="1em" aria-hidden="true" focusable="false"><path d="M16 11V7.2a4 4 0 0 0-8 0" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"/><rect x="5.25" y="11" width="13.5" height="10" rx="2.2" fill="none" stroke="currentColor" stroke-width="1.85"/><path d="M12 14.35v2.5" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round"/></svg><span>След всяка нова лекция ще се отключват покритите теми, докато накрая отключим всичко.</span></p>
+      </div>
+      <div class="practice-note-actions">
+        <button type="button" class="btn primary" id="practice-note-btn">Към тренировката</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="reset-dialog" id="reset-dialog" hidden role="dialog" aria-modal="true" aria-labelledby="reset-dialog-title">
+    <div class="reset-card">
+      <p class="reset-dialog-title" id="reset-dialog-title">Изчиствам филтрите и целия запазен прогрес на това устройство. Сигурен ли си?</p>
+      <div class="reset-dialog-actions">
+        <button type="button" class="btn primary" id="reset-confirm-btn">Изчисти</button>
+        <button type="button" class="btn ghost" id="reset-cancel-btn">Откажи</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="zoom" id="zoom" hidden role="dialog" aria-label="Картинка към въпроса">
+    <img id="zoom-img" alt="">
+    <button type="button" class="btn ghost zoom-close" id="zoom-close">Затвори</button>
+  </div>
+
   <p class="kbd-hint" id="kbd-hint">← назад &nbsp;·&nbsp; 1–4 или А Б В Г &nbsp;·&nbsp; Enter / интервал / → напред &nbsp;·&nbsp; F цял екран</p>
 
-  <script>window.SITE_VERSION = "20261203141012";</script>
-  <script src="data.js?v=20261203141012"></script>
-  <script src="app.js?v=20261203141012"></script>
+  <script>window.SITE_VERSION = "20261203181830";</script>
+  <script src="config.js?v=20261203181830"></script>
+  <script src="groups-map.js?v=20261203181830"></script>
+  <script src="router.js?v=20261203181830"></script>
+  <script src="data.js?v=20261203181830"></script>
+  <script src="bank.js?v=20261203181830"></script>
+  <script src="app.js?v=20261203181830"></script>
+  <script src="test.js?v=20261203181830"></script>
+  <script>SQ.boot();</script>
   <script>
     (function () {
       var embedded = window.SITE_VERSION;

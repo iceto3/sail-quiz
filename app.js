@@ -64,7 +64,8 @@
     slides: [],
     slide: 0,
     recorded: {},
-    scope: { type: "all" }
+    scope: { type: "all" },
+    ended: false
   };
 
   function track(name, params) {
@@ -169,14 +170,9 @@
     );
   }
 
+  // Screens are switched by router.js (SQ.setView) so the home page / practice test stay hidden.
   function show(view) {
-    els.startView.hidden = view !== "start";
-    els.comicView.hidden = view !== "comic";
-    els.quizView.hidden = view !== "quiz";
-    els.endView.hidden = view !== "end";
-    els.hud.hidden = view !== "quiz" && view !== "comic";
-    document.body.classList.toggle("showing-comic", view === "comic");
-    document.body.classList.toggle("showing-quiz", view === "quiz");
+    window.SQ.setView(view);
     if (view === "start") closeMenu();
   }
 
@@ -348,10 +344,12 @@
       if (idx >= 0) state.slide = idx;
     }
 
+    state.ended = false;
     els.scoreValue.textContent = String(state.score);
     closeMenu();
     renderSlide();
     persist();
+    if (window.SQ.route !== "comics/play") window.SQ.go("comics/play");
   }
 
   function renderSlide() {
@@ -643,6 +641,7 @@
   }
 
   function showEnd() {
+    state.ended = true;
     const total = state.queue.length;
     const score = state.score;
     els.endCorrect.textContent = String(score);
@@ -757,6 +756,23 @@
 
   fillPicker(els.storyPicker, false);
   updateContinueButton();
+
+  // Routes: #/comics = story picker, #/comics/play = frames and questions (browser back returns to the picker).
+  window.SQ.on("comics", () => {
+    updateContinueButton();
+    show("start");
+  });
+  window.SQ.on("comics/play", () => {
+    const v = window.SQ.currentView();
+    if (v === "comic" || v === "quiz" || v === "end") return;
+    if (state.slides.length) {
+      if (state.ended) show("end");
+      else renderSlide();
+      return;
+    }
+    if (readSaved()) resume();
+    else window.SQ.go("comics", { replace: true });
+  });
 
   els.startBtn.addEventListener("click", () => start({ type: "all" }));
   els.continueBtn.addEventListener("click", resume);
