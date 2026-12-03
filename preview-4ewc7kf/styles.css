@@ -1267,6 +1267,14 @@ body.showing-test .kbd-hint { display: none; }
   gap: clamp(0.6rem, 1.6vh, 1.1rem);
   min-width: 0;
 }
+.home-title {
+  margin: 0;
+  font-weight: 800;
+  font-size: clamp(1.45rem, 1.6vw + 1.05rem, 2.4rem);
+  letter-spacing: -0.03em;
+  line-height: 1.15;
+  color: var(--text);
+}
 .home-welcome {
   margin: 0;
   font-size: clamp(1rem, 0.6vw + 0.85rem, 1.35rem);
@@ -1335,7 +1343,7 @@ body.showing-test .kbd-hint { display: none; }
     height: clamp(9rem, calc(var(--app-h) * 0.34), 24rem);
   }
   .home-body { gap: 0.55rem; width: 100%; max-width: 40rem; margin: 0 auto; }
-  .home-body .eyebrow { text-align: center; }
+  .home-body .home-title { text-align: center; }
   .home-welcome { font-size: clamp(0.93rem, 2.3vh, 1.05rem); line-height: 1.38; text-align: center; }
   .tile { padding: 0.55rem 0.8rem; gap: 0.7rem; }
   .tile-icon { width: 2.3rem; height: 2.3rem; }
