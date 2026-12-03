@@ -14,27 +14,43 @@
   <script>
     window.dataLayer = window.dataLayer || [];
     function gtag(){ dataLayer.push(arguments); }
+    (function syncInternalFlag() {
+      try {
+        var q = new URLSearchParams(location.search);
+        if (q.get("internal") === "1") localStorage.setItem("sq_internal", "1");
+        else if (q.get("internal") === "0") localStorage.removeItem("sq_internal");
+      } catch (err) { /* private mode or blocked storage */ }
+    })();
+    function isInternalTraffic() {
+      try { return localStorage.getItem("sq_internal") === "1"; }
+      catch (err) { return false; }
+    }
     window.track = function (name, params) {
       try {
         if (typeof gtag !== "function") return;
         var host = location.hostname;
         if (!host || host === "localhost" || host === "127.0.0.1" || location.protocol === "file:") return;
-        gtag("event", name, params || {});
+        var payload = params || {};
+        if (isInternalTraffic()) payload = Object.assign({}, payload, { traffic_type: "internal" });
+        gtag("event", name, payload);
       } catch (err) { /* adblock or missing gtag */ }
     };
     (function () {
       var host = location.hostname;
       if (!host || host === "localhost" || host === "127.0.0.1" || location.protocol === "file:") return;
+      var internal = isInternalTraffic();
+      if (internal) gtag("set", { traffic_type: "internal" });
       gtag("js", new Date());
-      gtag("config", "G-BE14CV1H5V");
+      if (internal) gtag("config", "G-BE14CV1H5V", { traffic_type: "internal" });
+      else gtag("config", "G-BE14CV1H5V");
       var s = document.createElement("script");
       s.async = true;
       s.src = "https://www.googletagmanager.com/gtag/js?id=G-BE14CV1H5V";
       document.head.appendChild(s);
     })();
   </script>
-  <link rel="stylesheet" href="fonts.css?v=20261203121237">
-  <link rel="stylesheet" href="styles.css?v=20261203121237">
+  <link rel="stylesheet" href="fonts.css?v=20261203123425">
+  <link rel="stylesheet" href="styles.css?v=20261203123425">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%0707111f' stroke='%23f0c75e' stroke-width='3'/%3E%3Cpath d='M32 8 L36 32 L32 56 L28 32 Z M8 32 L32 28 L56 32 L32 36 Z' fill='%23f0c75e'/%3E%3Ccircle cx='32' cy='32' r='4' fill='%23fff'/%3E%3C/svg%3E">
 </head>
 <body>
@@ -181,9 +197,9 @@
 
   <p class="kbd-hint" id="kbd-hint">← назад &nbsp;·&nbsp; 1–4 или А Б В Г &nbsp;·&nbsp; Enter / интервал / → напред &nbsp;·&nbsp; F цял екран</p>
 
-  <script>window.SITE_VERSION = "20261203121237";</script>
-  <script src="data.js?v=20261203121237"></script>
-  <script src="app.js?v=20261203121237"></script>
+  <script>window.SITE_VERSION = "20261203123425";</script>
+  <script src="data.js?v=20261203123425"></script>
+  <script src="app.js?v=20261203123425"></script>
   <script>
     (function () {
       var embedded = window.SITE_VERSION;
