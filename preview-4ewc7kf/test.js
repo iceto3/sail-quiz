@@ -319,12 +319,12 @@
         picked.push(...take);
         leftovers.push(...sh.slice(g.quota));
         if (take.length < g.quota) {
-          notes.push(g.name + ": " + take.length + " от " + g.quota + (g.pool.length ? "" : " (темата е заключена)"));
+          notes.push(g.name + ": " + take.length + " от " + g.quota);
         }
       });
       leftovers.push(...unmapped);
     } else {
-      leftovers.push(...openNums());
+      leftovers.push(...ALL);
     }
     let missing = total - picked.length;
     if (missing > 0) {
@@ -333,8 +333,8 @@
       missing = total - picked.length;
     }
     let note = "";
-    if (notes.length) note = "Някои групи нямат достатъчно отворени въпроси (" + notes.join("; ") + "). Разликата е допълнена от другите отворени теми.";
-    if (missing > 0) note = "Отворени са само " + picked.length + " въпроса — изпитът е с всички тях, вместо с " + total + ".";
+    if (notes.length) note = "Някои групи нямат достатъчно въпроси (" + notes.join("; ") + "). Разликата е допълнена от другите групи.";
+    if (missing > 0) note = "В банката има само " + picked.length + " въпроса — изпитът е с всички тях, вместо с " + total + ".";
     // Real exam order: grouped as drawn, questions shuffled inside the whole test.
     return { nums: shuffle(picked), note };
   }
@@ -1036,7 +1036,7 @@
     const { groups } = examGroups();
     const head = document.createElement("p");
     head.className = "groups-head";
-    head.textContent = "Въпросите се теглят на случаен принцип от отворените теми:";
+    head.textContent = "Въпросите се теглят на случаен принцип от всички " + ALL.length + " въпроса:";
     root.appendChild(head);
     groups.forEach((g) => {
       const row = document.createElement("div");
@@ -1085,9 +1085,9 @@
       const { groups } = examGroups();
       const short = groups.filter((g) => g.pool.length < g.quota);
       examNote = "";
-      if (avail < EXAM.questions) examNote = "Отворени са само " + avail + " въпроса — изпитът ще е с всички тях.";
-      else if (short.length) examNote = "Част от групите са заключени — липсващите въпроси се допълват от отворените теми.";
-      els.setupCount.textContent = examNote || (Math.min(EXAM.questions, avail) + " въпроса от " + avail + " отворени");
+      if (avail < EXAM.questions) examNote = "В банката има само " + avail + " въпроса — изпитът ще е с всички тях.";
+      else if (short.length) examNote = "Част от групите нямат достатъчно въпроси — липсващите се допълват от другите групи.";
+      els.setupCount.textContent = examNote || (Math.min(EXAM.questions, avail) + " въпроса от всички " + avail);
       els.setupCount.classList.toggle("is-note", !!examNote);
       els.setupStartBtn.textContent = "Започни изпита";
       els.setupStartBtn.disabled = avail === 0;
