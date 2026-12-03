@@ -13,6 +13,12 @@
   <meta name="color-scheme" content="dark">
   <title>Курс ветроходство — Тест</title>
   <script>
+    (function applyAkcent() {
+      try {
+        var a = new URLSearchParams(location.search).get("akcent");
+        if (a === "1" || a === "2") document.documentElement.classList.add("akcent-" + a);
+      } catch (err) {}
+    })();
     window.dataLayer = window.dataLayer || [];
     function gtag(){ dataLayer.push(arguments); }
     (function syncInternalFlag() {
@@ -64,8 +70,8 @@
       if (window.visualViewport) window.visualViewport.addEventListener("resize", setH);
     })();
   </script>
-  <link rel="stylesheet" href="fonts.css?v=20261203160620">
-  <link rel="stylesheet" href="styles.css?v=20261203160620">
+  <link rel="stylesheet" href="fonts.css?v=20261203161217">
+  <link rel="stylesheet" href="styles.css?v=20261203161217">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%0707111f' stroke='%23f0c75e' stroke-width='3'/%3E%3Cpath d='M32 8 L36 32 L32 56 L28 32 Z M8 32 L32 28 L56 32 L32 36 Z' fill='%23f0c75e'/%3E%3Ccircle cx='32' cy='32' r='4' fill='%23fff'/%3E%3C/svg%3E">
 </head>
 <body>
@@ -166,21 +172,23 @@
 
   <main>
     <section id="home-view" class="panel home-view">
+      <div class="home-visual">
       <div class="home-intro">
         <span class="home-intro-photo">
           <picture>
-            <source type="image/webp" srcset="images/author-160.webp?v=20261203160620 160w, images/author-320.webp?v=20261203160620 320w" sizes="72px">
-            <img src="images/author.jpg?v=20261203160620" width="160" height="160" alt="Христо" decoding="async">
+            <source type="image/webp" srcset="images/author-160.webp?v=20261203161217 160w, images/author-320.webp?v=20261203161217 320w" sizes="72px">
+            <img src="images/author.jpg?v=20261203161217" width="160" height="160" alt="Христо" decoding="async">
           </picture>
         </span>
         <p class="home-intro-text">Хей, здравейте! Аз съм Христо, част от екипа на SailWithMe. Разработих това приложение, за да ви улесня обучението. Успех!</p>
       </div>
       <figure class="home-hero">
         <picture>
-          <source type="image/webp" srcset="images/welcome-crew-640.webp?v=20261203160620 640w, images/welcome-crew.webp?v=20261203160620 1080w" sizes="(max-width: 800px) 60vw, 34vw">
-          <img src="images/welcome-crew.jpg?v=20261203160620" width="1080" height="1080" alt="Екипажът на яхтата — Sail with me" decoding="async">
+          <source type="image/webp" srcset="images/welcome-crew-640.webp?v=20261203161217 640w, images/welcome-crew.webp?v=20261203161217 1080w" sizes="(max-width: 800px) 60vw, 34vw">
+          <img src="images/welcome-crew.jpg?v=20261203161217" width="1080" height="1080" alt="Екипажът на яхтата — Sail with me" decoding="async">
         </picture>
       </figure>
+      </div>
       <div class="home-body">
         <h1 class="home-title">Водач на кораб до 40 БТ</h1>
         <p class="home-welcome">Вие сте попаднали тук, защото сте се записали на организираните от SailWithMe предварителна подготовки за водач на плавателен съд до 40БТ. Възприемайте този сайт като своето учебно помагало, което ще ви улесни подготовката.</p>
@@ -384,14 +392,14 @@
 
   <p class="kbd-hint" id="kbd-hint">← назад &nbsp;·&nbsp; 1–4 или А Б В Г &nbsp;·&nbsp; Enter / интервал / → напред &nbsp;·&nbsp; F цял екран</p>
 
-  <script>window.SITE_VERSION = "20261203160620";</script>
-  <script src="config.js?v=20261203160620"></script>
-  <script src="groups-map.js?v=20261203160620"></script>
-  <script src="router.js?v=20261203160620"></script>
-  <script src="data.js?v=20261203160620"></script>
-  <script src="bank.js?v=20261203160620"></script>
-  <script src="app.js?v=20261203160620"></script>
-  <script src="test.js?v=20261203160620"></script>
+  <script>window.SITE_VERSION = "20261203161217";</script>
+  <script src="config.js?v=20261203161217"></script>
+  <script src="groups-map.js?v=20261203161217"></script>
+  <script src="router.js?v=20261203161217"></script>
+  <script src="data.js?v=20261203161217"></script>
+  <script src="bank.js?v=20261203161217"></script>
+  <script src="app.js?v=20261203161217"></script>
+  <script src="test.js?v=20261203161217"></script>
   <script>SQ.boot();</script>
   <script>
     (function () {
