@@ -1095,7 +1095,7 @@
   SQ.onHome = function () {
     const total = openNums().length;
     const solved = solvedCount();
-    els.tilePracticeSub.textContent = "Всички " + total + " въпроса, по теми" + (solved ? " · решени " + Math.min(solved, ALL.length) : "");
+    els.tilePracticeSub.textContent = "Всички " + total + " въпроса по теми" + (solved ? " · решени " + Math.min(solved, ALL.length) : "");
     const e = getExam();
     if (e && examRemaining(e) > 0) {
       els.tileExamSub.textContent = "Изпит в ход · остават " + fmtTime(examRemaining(e));
