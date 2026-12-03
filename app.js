@@ -393,6 +393,96 @@
     focusIfKeyboard(els.toQuestionsBtn);
   }
 
+  // ----- One-screen fit: shrink fonts only as far as needed, never below a readable size -----
+  const FIT_STEP = 0.03;
+  const FIT_MIN_Q = 0.72;   // ~15px question on a phone
+  const FIT_MIN_A = 0.75;   // ~14.5px answers on a phone
+  const FIT_MIN_E = 0.9;   // ~14px explanation
+  const fit = { q: 1, a: 1, e: 1 };
+  let fitRaf = 0;
+
+  function fitApply() {
+    const st = els.quizView.style;
+    st.setProperty("--fq", fit.q.toFixed(3));
+    st.setProperty("--fa", fit.a.toFixed(3));
+    st.setProperty("--fe", fit.e.toFixed(3));
+  }
+
+  function fitOverflows() {
+    const qv = els.quizView;
+    if (qv.scrollHeight > qv.clientHeight + 1) return true;
+    if (qv.scrollWidth > qv.clientWidth + 1) return true;
+    const btns = els.answers.children;
+    for (let i = 0; i < btns.length; i++) {
+      if (btns[i].scrollWidth > btns[i].clientWidth + 1) return true;
+    }
+    return false;
+  }
+
+  // Shrink in stages: answers/question a little, then the explanation, then down to the readable minimum.
+  // keepQuestion: the question was already fitted before answering, so it only shrinks as a last resort.
+  const FIT_STAGES = [
+    { q: 0.88, a: 0.88, e: 1 },
+    { q: 0.88, a: 0.88, e: FIT_MIN_E },
+    { q: FIT_MIN_Q, a: FIT_MIN_A, e: FIT_MIN_E }
+  ];
+
+  function fitQuiz(opts) {
+    if (els.quizView.hidden) return;
+    const keepQuestion = !!(opts && opts.keepQuestion);
+    const keepScroll = !!(opts && opts.keepScroll);
+    const prevScroll = els.quizView.scrollTop;
+    if (keepQuestion) {
+      fit.e = 1;
+    } else {
+      fit.q = 1; fit.a = 1; fit.e = 1;
+    }
+    fitApply();
+    const hasExplain = !els.explain.hidden;
+    let guard = 0;
+    for (let s = 0; s < FIT_STAGES.length && fitOverflows() && guard < 120; s++) {
+      const floor = FIT_STAGES[s];
+      const lastStage = s === FIT_STAGES.length - 1;
+      for (; guard < 120 && fitOverflows(); guard++) {
+        let moved = false;
+        const keys = ["q", "a", "e"];
+        for (let k = 0; k < keys.length; k++) {
+          const key = keys[k];
+          if (key === "e" && !hasExplain) continue;
+          if (key === "q" && keepQuestion && !lastStage) continue;
+          if (fit[key] > floor[key] + 0.001) {
+            fit[key] = Math.max(floor[key], fit[key] - FIT_STEP);
+            moved = true;
+          }
+        }
+        if (!moved) break;
+        fitApply();
+      }
+    }
+    els.quizView.scrollTop = keepScroll ? prevScroll : 0;
+    els.quizView.classList.toggle("is-scrolling", els.quizView.scrollHeight > els.quizView.clientHeight + 1);
+  }
+
+  let fitTimer = 0;
+  function scheduleFit() {
+    if (fitRaf) cancelAnimationFrame(fitRaf);
+    fitRaf = requestAnimationFrame(function () {
+      fitRaf = 0;
+      fitQuiz({ reset: true, keepScroll: true });
+    });
+    // Some browsers settle the new viewport height a moment after the resize event.
+    clearTimeout(fitTimer);
+    fitTimer = setTimeout(function () { fitQuiz({ reset: true, keepScroll: true }); }, 200);
+  }
+
+  window.addEventListener("resize", scheduleFit);
+  window.addEventListener("orientationchange", function () {
+    scheduleFit();
+    setTimeout(scheduleFit, 350);
+  });
+  if (window.visualViewport) window.visualViewport.addEventListener("resize", scheduleFit);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(scheduleFit);
+
   function renderQuestion() {
     const q = currentQuestion();
     const saved = state.recorded[q.id];
@@ -443,6 +533,7 @@
     } else {
       els.explain.hidden = true;
     }
+    fitQuiz({ reset: true });
   }
 
   function paintAnswers(pickedId, correctId) {
@@ -493,6 +584,7 @@
 
     els.explainText.textContent = q.explanation;
     els.explain.hidden = false;
+    fitQuiz({ keepQuestion: true });
     updateProgress(false);
     focusIfKeyboard(els.nextBtn);
     swallowGhostClick(400);
