@@ -67,6 +67,12 @@
     scope: { type: "all" }
   };
 
+  function track(name, params) {
+    try {
+      if (typeof window.track === "function") window.track(name, params);
+    } catch (err) { /* analytics must never break the quiz */ }
+  }
+
   function allScenes() {
     const list = [];
     STORIES.forEach((story) => {
@@ -300,6 +306,7 @@
     if (mode === "retry") {
       pairs = [];
       queue = (options.queue || []).slice();
+      track("retry_wrong_start");
     } else {
       pairs = scenesForScope(scope);
       queue = questionsFromScenes(pairs);
@@ -362,6 +369,9 @@
     const isCover = !!s.frame.cover;
     els.comicImg.classList.toggle("is-cover", isCover);
     els.comicView.classList.toggle("showing-cover", isCover);
+    if (isCover) {
+      track("scene_open", { story: s.story.n, scene: s.scene.n });
+    }
     const lastFrame = s.frameIndex === s.frameTotal - 1;
     const isLastSlide = state.slide === state.slides.length - 1;
     const next = state.slides[state.slide + 1];
@@ -488,6 +498,13 @@
     swallowGhostClick(400);
     suppressForwardUntil = Date.now() + 400;
     persist();
+    track("question_answer", {
+      question_number: Number(q.examNumber || q.id),
+      story: q.storyN,
+      scene: q.sceneN,
+      correct: !!correct,
+      attempt: state.mode === "retry" ? "retry" : "first"
+    });
   }
 
   let lastNavAt = 0;
@@ -498,6 +515,15 @@
     const s = currentSlide();
     if (!s) return;
     if (s.type === "question" && !state.locked) return;
+    if (s.type === "question" && state.mode !== "retry") {
+      const q = state.queue[s.qIndex];
+      const nxt = state.slides[state.slide + 1];
+      const nextQ = nxt && nxt.type === "question" ? state.queue[nxt.qIndex] : null;
+      const sameScene = !!(q && nextQ && nextQ.storyId === q.storyId && nextQ.sceneId === q.sceneId);
+      if (q && !sameScene) {
+        track("scene_complete", { story: q.storyN, scene: q.sceneN });
+      }
+    }
     if (state.slide < state.slides.length - 1) {
       state.slide += 1;
       renderSlide();
@@ -531,6 +557,7 @@
     els.endMessage.textContent = message;
     els.retryWrongBtn.hidden = state.missed.length === 0;
     show("end");
+    track("quiz_finish", { score: score, total: total });
     try { localStorage.removeItem(STORAGE_KEY); } catch (e) { /* ignore */ }
     if (state.missed.length) focusIfKeyboard(els.retryWrongBtn);
     else focusIfKeyboard(els.restartBtn);
