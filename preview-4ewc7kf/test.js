@@ -750,8 +750,10 @@
     els.setupView.classList.toggle("is-exam", isExam);
     const passMin = EXAM.questions - EXAM.maxWrong;
     els.setupLead.textContent = isExam
-      ? EXAM.questions + " въпроса · до " + EXAM.minutes + " минути · издържа при поне " + passMin + " верни от " + EXAM.questions + ". Верните отговори се виждат след предаване."
+      ? EXAM.questions + " въпроса, " + EXAM.minutes + " минути. Имаш право на " + EXAM.maxWrong + " грешки, което означава " + passMin + " верни въпроса от " + EXAM.questions + ". Верните отговори се виждат след предаване."
       : "Изберете теми. След всеки отговор веднага виждате дали е верен.";
+    if (els.resetBtn) els.resetBtn.hidden = isExam;
+    if (isExam && els.resetDone) els.resetDone.hidden = true;
 
     // Resume box
     const exam = getExam();
@@ -930,16 +932,12 @@
       const sub = document.createElement("span");
       sub.className = "group-topics";
       sub.textContent = g.topics.map((ti) => TOPICS[ti].name + (isOpen(ti) ? "" : " 🔒")).join(" · ");
-      if (g.pool.length && g.pool.length < g.quota) sub.textContent += " · отворени само " + g.pool.length;
-      const q = document.createElement("span");
-      q.className = "topic-count";
-      q.textContent = g.pool.length ? String(g.quota) : "🔒 скоро";
+      if (!g.pool.length) sub.textContent = (sub.textContent ? sub.textContent + " · " : "") + "🔒 скоро";
       const txt = document.createElement("span");
       txt.className = "group-text";
       txt.appendChild(name);
       txt.appendChild(sub);
       row.appendChild(txt);
-      row.appendChild(q);
       root.appendChild(row);
     });
   }
@@ -997,7 +995,7 @@
     const s = session;
     const answered = Object.keys(s.answers).length;
     const missing = s.nums.length - answered;
-    els.gridLead.textContent = answered + " от " + s.nums.length + " отговорени" + (missing ? " · " + missing + " без отговор (броят се за грешни)" : "") + (s.note ? " · " + s.note : "");
+    els.gridLead.textContent = answered + " от " + s.nums.length + " отговорени" + (missing ? " · " + missing + " без отговор (броят се за грешни)" : "");
     els.qGrid.innerHTML = "";
     s.nums.forEach((n, i) => {
       const b = document.createElement("button");
@@ -1029,8 +1027,9 @@
       els.rEyebrow.textContent = res.timeout ? "Изпит · времето изтече" : "Изпит";
       els.rVerdict.textContent = res.passed ? "Издържа ✓" : "Не издържа ✗";
       els.rVerdict.classList.add(res.passed ? "is-pass" : "is-fail");
+      const maxWrong = res.maxWrong === undefined ? EXAM.maxWrong : res.maxWrong;
       els.rMessage.textContent =
-        "Издържа при поне " + passMin + " верни от " + res.total + ". " +
+        "Имаш право на " + maxWrong + " грешки — нужни са " + passMin + " верни от " + res.total + ". " +
         "Грешки: " + res.wrong.length + (res.unanswered.length ? " (от тях без отговор: " + res.unanswered.length + ")" : "") +
         " · време " + fmtTime(res.usedMs || 0) + ".";
     } else {
@@ -1255,9 +1254,13 @@
     expanded.clear();
     closeResetDialog();
     if (typeof SQ.onHome === "function") SQ.onHome();
-    els.resetDone.hidden = false;
-    clearTimeout(resetDoneTimer);
-    resetDoneTimer = setTimeout(() => { els.resetDone.hidden = true; }, 4000);
+    SQ.go("practice", { replace: true });
+    renderSetup("practice");
+    if (els.resetDone) {
+      els.resetDone.hidden = false;
+      clearTimeout(resetDoneTimer);
+      resetDoneTimer = setTimeout(() => { if (els.resetDone) els.resetDone.hidden = true; }, 4000);
+    }
   }
 
   els.resetBtn = $("reset-btn");
