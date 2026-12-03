@@ -30,7 +30,7 @@
 
   // ----- Data -----
   // Three levels: official exam group (5, config GROUPS) → our topic (7, bank.js) → subtopic.
-  // Topics are the unit for unlocking; groups carry the exam quotas.
+  // Practice unlocking is by topic, subtopic and/or question number. The exam always uses the full bank.
   const TOPICS = window.BANK.topics.map((t, i) => ({ index: i, id: t.id, name: t.name, subs: t.subs, group: -1 }));
   const GROUP_CFG = (CFG.GROUPS && CFG.GROUPS.length) ? CFG.GROUPS
     : TOPICS.map((t) => ({ id: t.id, name: t.name, quota: 0, topics: [t.id] }));
@@ -62,20 +62,88 @@
     ALL.push(n);
   });
 
-  const unlockedSet = (() => {
+  function topicMatches(t, key) {
+    const grp = GROUPS[t.group];
+    return t.id === key || t.name === key || (grp && (grp.id === key || grp.name === key));
+  }
+  function findTopic(key) {
+    return TOPICS.find((t) => t.id === key || t.name === key);
+  }
+  function findSubIndex(t, key) {
+    if (typeof key === "number" && key >= 0 && key < t.subs.length) return key;
+    const raw = String(key).trim();
+    if (/^\d+$/.test(raw)) {
+      const i = Number(raw);
+      if (i >= 0 && i < t.subs.length) return i;
+    }
+    const k = raw.toLowerCase();
+    let i = t.subs.findIndex((s) => s.toLowerCase() === k);
+    if (i >= 0) return i;
+    if (k === "метеоуреди" || k === "метео уреди") {
+      i = t.subs.findIndex((s) => s.toLowerCase().indexOf("метеорологични уреди") === 0);
+      if (i >= 0) return i;
+    }
+    const hits = [];
+    t.subs.forEach((s, si) => {
+      if (s.toLowerCase().indexOf(k) !== -1 || k.indexOf(s.toLowerCase()) !== -1) hits.push(si);
+    });
+    return hits.length === 1 ? hits[0] : -1;
+  }
+
+  // Practice-only: which questions are open. Exam ignores this and uses ALL.
+  const practiceOpenNums = (() => {
     const u = CFG.UNLOCKED_TOPICS;
-    if (u === "all" || u === undefined || u === null) return new Set(TOPICS.map((t) => t.index));
-    const list = Array.isArray(u) ? u : [u];
+    const allOn = (u === "all" || u === undefined || u === null);
+    const topicSet = new Set();
+    if (allOn) {
+      TOPICS.forEach((t) => topicSet.add(t.index));
+    } else {
+      const list = Array.isArray(u) ? u : (u ? [u] : []);
+      TOPICS.forEach((t) => {
+        if (list.some((key) => topicMatches(t, key))) topicSet.add(t.index);
+      });
+    }
+    const subSet = new Set();
+    const subCfg = CFG.UNLOCKED_SUBTOPICS;
+    if (subCfg && typeof subCfg === "object") {
+      Object.keys(subCfg).forEach((key) => {
+        const topic = findTopic(key);
+        if (!topic) return;
+        const subs = Array.isArray(subCfg[key]) ? subCfg[key] : [subCfg[key]];
+        subs.forEach((s) => {
+          const si = findSubIndex(topic, s);
+          if (si >= 0) subSet.add(topic.index + ":" + si);
+        });
+      });
+    }
+    const qSet = new Set();
+    const qList = CFG.UNLOCKED_QUESTIONS;
+    (Array.isArray(qList) ? qList : (qList != null ? [qList] : [])).forEach((n) => {
+      const num = Number(n);
+      if (Q[num]) qSet.add(num);
+    });
     const set = new Set();
-    TOPICS.forEach((t) => {
-      const grp = GROUPS[t.group];
-      // A topic opens by its own key/name, or when its whole official group is listed.
-      if (list.indexOf(t.id) !== -1 || list.indexOf(t.name) !== -1 || list.indexOf(grp.id) !== -1 || list.indexOf(grp.name) !== -1) set.add(t.index);
+    ALL.forEach((n) => {
+      const q = Q[n];
+      if (topicSet.has(q.t) || subSet.has(q.t + ":" + q.s) || qSet.has(n)) set.add(n);
     });
     return set;
   })();
-  const isOpen = (ti) => unlockedSet.has(ti);
-  const openNums = () => ALL.filter((n) => isOpen(Q[n].t));
+  const isQuestionOpen = (n) => practiceOpenNums.has(n);
+  const isSubOpen = (ti, si) => ALL.some((n) => Q[n].t === ti && Q[n].s === si && isQuestionOpen(n));
+  const openSubIndexes = (ti) => {
+    const out = [];
+    TOPICS[ti].subs.forEach((_, si) => { if (isSubOpen(ti, si)) out.push(si); });
+    return out;
+  };
+  const isOpen = (ti) => openSubIndexes(ti).length > 0;
+  const unlockedSet = new Set(TOPICS.filter((t) => isOpen(t.index)).map((t) => t.index));
+  const openNums = () => ALL.filter((n) => isQuestionOpen(n));
+  const practiceHasLocks = () => {
+    const u = CFG.UNLOCKED_TOPICS;
+    if (u === "all" || u === undefined || u === null) return false;
+    return openNums().length < ALL.length;
+  };
 
   // ----- Storage -----
   function load(key, fallback) {
@@ -189,7 +257,10 @@
   // sel: { "<topic index>": [sub indexes] }  (all subs = whole topic)
   function defaultSel() {
     const sel = {};
-    TOPICS.forEach((t) => { if (isOpen(t.index)) sel[t.index] = t.subs.map((_, i) => i); });
+    TOPICS.forEach((t) => {
+      const subs = openSubIndexes(t.index);
+      if (subs.length) sel[t.index] = subs;
+    });
     return sel;
   }
   function cleanSel(sel) {
@@ -197,7 +268,8 @@
     Object.keys(sel || {}).forEach((k) => {
       const ti = Number(k);
       if (!TOPICS[ti] || !isOpen(ti)) return;
-      const subs = (sel[k] || []).filter((s) => s >= 0 && s < TOPICS[ti].subs.length);
+      const allowed = openSubIndexes(ti);
+      const subs = (sel[k] || []).filter((s) => allowed.indexOf(s) !== -1);
       if (subs.length) out[ti] = subs;
     });
     return out;
@@ -212,12 +284,12 @@
     return ALL.filter((n) => {
       const q = Q[n];
       const subs = setup.sel[q.t];
-      return isOpen(q.t) && subs && subs.indexOf(q.s) !== -1;
+      return isQuestionOpen(n) && subs && subs.indexOf(q.s) !== -1;
     });
   }
 
   function countIn(ti, si) {
-    return ALL.filter((n) => Q[n].t === ti && (si === undefined || Q[n].s === si)).length;
+    return ALL.filter((n) => Q[n].t === ti && (si === undefined || Q[n].s === si) && isQuestionOpen(n)).length;
   }
 
   // ----- Exam draw by quota (config GROUPS[].quota) -----
@@ -226,7 +298,7 @@
       name: g.name,
       quota: g.quota,
       topics: g.topics,
-      pool: ALL.filter((n) => Q[n].g === g.index && isOpen(Q[n].t))
+      pool: ALL.filter((n) => Q[n].g === g.index)
     }));
     return {
       groups: groups.filter((g) => g.quota > 0),
@@ -349,7 +421,7 @@
   }
   function myWrong() {
     const st = load(K.stats, {});
-    return ALL.filter((n) => st[n] === 0 && isOpen(Q[n].t));
+    return ALL.filter((n) => st[n] === 0 && isQuestionOpen(n));
   }
   function solvedCount() {
     const st = load(K.stats, {});
@@ -782,13 +854,48 @@
     else renderTopicList();
     renderExamHistory(isExam);
     updateSetupCount();
+    if (isExam) hidePracticeNote();
+    else maybeShowPracticeNote();
+  }
+
+
+
+  const LOCK_SVG = {
+    closed: '<svg class="lock-icon lock-icon-closed" viewBox="0 0 24 24" width="1em" height="1em" aria-hidden="true" focusable="false"><path d="M8 11V7.2a4 4 0 0 1 8 0V11" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"/><rect x="5.25" y="11" width="13.5" height="10" rx="2.2" fill="none" stroke="currentColor" stroke-width="1.85"/><path d="M12 14.35v2.5" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round"/></svg>',
+    open: '<svg class="lock-icon lock-icon-open" viewBox="0 0 24 24" width="1em" height="1em" aria-hidden="true" focusable="false"><path d="M16 11V7.2a4 4 0 0 0-8 0" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"/><rect x="5.25" y="11" width="13.5" height="10" rx="2.2" fill="none" stroke="currentColor" stroke-width="1.85"/><path d="M12 14.35v2.5" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round"/></svg>'
+  };
+  const lockSoonHtml = () => LOCK_SVG.closed + " скоро";
+  const escapeHtml = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+  const PRACTICE_NOTE_KEY = "sq-practice-unlock-note";
+  function hidePracticeNote() {
+    if (els.practiceNote) els.practiceNote.hidden = true;
+  }
+  function dismissPracticeNote() {
+    try { sessionStorage.setItem(PRACTICE_NOTE_KEY, "1"); } catch (e) { /* private mode */ }
+    hidePracticeNote();
+  }
+  function maybeShowPracticeNote() {
+    if (!els.practiceNote) return;
+    if (setup.mode !== "practice" || !practiceHasLocks()) {
+      hidePracticeNote();
+      return;
+    }
+    let seen = false;
+    try { seen = sessionStorage.getItem(PRACTICE_NOTE_KEY) === "1"; } catch (e) { /* ignore */ }
+    if (seen) {
+      hidePracticeNote();
+      return;
+    }
+    els.practiceNote.hidden = false;
+    if (els.practiceNoteBtn) els.practiceNoteBtn.focus();
   }
 
   function renderTopicList() {
     const root = els.topicList;
     root.innerHTML = "";
     const openList = TOPICS.filter((t) => isOpen(t.index));
-    const allOn = openList.every((t) => (setup.sel[t.index] || []).length === t.subs.length);
+    const allOn = openList.length > 0 && openList.every((t) => (setup.sel[t.index] || []).length === openSubIndexes(t.index).length);
 
     const allBtn = document.createElement("button");
     allBtn.type = "button";
@@ -806,7 +913,7 @@
 
     GROUPS.forEach((g) => {
       const openTopics = g.topics.filter(isOpen);
-      const gFull = openTopics.length > 0 && openTopics.every((ti) => (setup.sel[ti] || []).length === TOPICS[ti].subs.length);
+      const gFull = openTopics.length > 0 && openTopics.every((ti) => (setup.sel[ti] || []).length === openSubIndexes(ti).length);
       const gPart = !gFull && openTopics.some((ti) => (setup.sel[ti] || []).length > 0);
       const box = document.createElement("div");
       box.className = "group" + (openTopics.length ? "" : " is-locked");
@@ -817,13 +924,14 @@
       gb.setAttribute("aria-pressed", String(gFull));
       gb.innerHTML = '<span class="tick" aria-hidden="true"></span><span class="topic-name"></span><span class="topic-count"></span>';
       gb.querySelector(".topic-name").textContent = g.name;
-      const gCount = ALL.filter((n) => TOPICS[Q[n].t].group === g.index && isOpen(Q[n].t)).length;
-      gb.querySelector(".topic-count").textContent = openTopics.length ? String(gCount) : "🔒 скоро";
+      const gCount = ALL.filter((n) => TOPICS[Q[n].t].group === g.index && isQuestionOpen(n)).length;
+      if (openTopics.length) gb.querySelector(".topic-count").textContent = String(gCount);
+      else gb.querySelector(".topic-count").innerHTML = lockSoonHtml();
       gb.addEventListener("click", () => {
         if (!openTopics.length) return;
         openTopics.forEach((ti) => {
           if (gFull) delete setup.sel[ti];
-          else setup.sel[ti] = TOPICS[ti].subs.map((_, i) => i);
+          else setup.sel[ti] = openSubIndexes(ti);
         });
         persistSetup();
         renderTopicList();
@@ -843,9 +951,10 @@
   }
 
   function topicNode(t) {
-    const open = isOpen(t.index);
+    const openSubs = openSubIndexes(t.index);
+    const open = openSubs.length > 0;
     const subsOn = setup.sel[t.index] || [];
-    const full = open && subsOn.length === t.subs.length;
+    const full = open && subsOn.length === openSubs.length;
     const part = open && subsOn.length > 0 && !full;
     const wrap = document.createElement("div");
     wrap.className = "topic" + (open ? "" : " is-locked");
@@ -859,12 +968,13 @@
     btn.setAttribute("aria-pressed", String(full));
     btn.innerHTML = '<span class="tick" aria-hidden="true"></span><span class="topic-name"></span><span class="topic-count"></span>';
     btn.querySelector(".topic-name").textContent = t.name;
-    btn.querySelector(".topic-count").textContent = open ? String(countIn(t.index)) : "🔒 скоро";
+    if (open) btn.querySelector(".topic-count").textContent = String(countIn(t.index));
+    else btn.querySelector(".topic-count").innerHTML = lockSoonHtml();
     if (!open) btn.setAttribute("aria-label", t.name + " — заключена, скоро");
     btn.addEventListener("click", () => {
       if (!open) return;
       if (full) delete setup.sel[t.index];
-      else setup.sel[t.index] = t.subs.map((_, i) => i);
+      else setup.sel[t.index] = openSubs.slice();
       persistSetup();
       renderTopicList();
       updateSetupCount();
@@ -891,13 +1001,18 @@
       const subs = document.createElement("div");
       subs.className = "subtopics";
       t.subs.forEach((name, si) => {
-        const on = subsOn.indexOf(si) !== -1;
+        const subOpen = isSubOpen(t.index, si);
+        const on = subOpen && subsOn.indexOf(si) !== -1;
         const sb = document.createElement("button");
         sb.type = "button";
-        sb.className = "sub-chip" + (on ? " is-on" : "");
+        sb.className = "sub-chip" + (on ? " is-on" : "") + (subOpen ? "" : " is-locked");
+        sb.disabled = !subOpen;
         sb.setAttribute("aria-pressed", String(on));
-        sb.textContent = name + " · " + countIn(t.index, si);
+        if (subOpen) sb.textContent = name + " · " + countIn(t.index, si);
+        else sb.innerHTML = escapeHtml(name) + " · " + lockSoonHtml();
+        if (!subOpen) sb.setAttribute("aria-label", name + " — заключена, скоро");
         sb.addEventListener("click", () => {
+          if (!subOpen) return;
           const cur = (setup.sel[t.index] || []).slice();
           const at = cur.indexOf(si);
           if (at === -1) cur.push(si);
@@ -931,8 +1046,7 @@
       name.textContent = g.name;
       const sub = document.createElement("span");
       sub.className = "group-topics";
-      sub.textContent = g.topics.map((ti) => TOPICS[ti].name + (isOpen(ti) ? "" : " 🔒")).join(" · ");
-      if (!g.pool.length) sub.textContent = (sub.textContent ? sub.textContent + " · " : "") + "🔒 скоро";
+      sub.textContent = g.topics.map((ti) => TOPICS[ti].name).join(" · ");
       const txt = document.createElement("span");
       txt.className = "group-text";
       txt.appendChild(name);
@@ -967,12 +1081,11 @@
   let examNote = "";
   function updateSetupCount() {
     if (setup.mode === "exam") {
-      const avail = openNums().length;
-      const draw = avail >= EXAM.questions ? null : true;
+      const avail = ALL.length;
       const { groups } = examGroups();
       const short = groups.filter((g) => g.pool.length < g.quota);
       examNote = "";
-      if (draw) examNote = "Отворени са само " + avail + " въпроса — изпитът ще е с всички тях.";
+      if (avail < EXAM.questions) examNote = "Отворени са само " + avail + " въпроса — изпитът ще е с всички тях.";
       else if (short.length) examNote = "Част от групите са заключени — липсващите въпроси се допълват от отворените теми.";
       els.setupCount.textContent = examNote || (Math.min(EXAM.questions, avail) + " въпроса от " + avail + " отворени");
       els.setupCount.classList.toggle("is-note", !!examNote);
@@ -1263,6 +1376,17 @@
     }
   }
 
+
+  els.practiceNote = $("practice-note");
+  els.practiceNoteBtn = $("practice-note-btn");
+  if (els.practiceNoteBtn) els.practiceNoteBtn.addEventListener("click", dismissPracticeNote);
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && els.practiceNote && !els.practiceNote.hidden) {
+      e.preventDefault();
+      dismissPracticeNote();
+    }
+  });
+
   els.resetBtn = $("reset-btn");
   els.resetDone = $("reset-done");
   els.resetDialog = $("reset-dialog");
@@ -1281,7 +1405,7 @@
 
   // Debug/QA hook (no personal data): lets tests jump to a state.
   window.SQTest = {
-    Q, ALL, TOPICS, GROUPS, unlockedSet, drawExam, examGroups, K,
+    Q, ALL, TOPICS, GROUPS, unlockedSet, isQuestionOpen, openNums, drawExam, examGroups, K,
     show(i) { if (session) { session.idx = i; renderTest(); } }
   };
 })();
