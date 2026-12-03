@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="bg">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#07111f">
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+  <meta http-equiv="Pragma" content="no-cache">
+  <meta http-equiv="Expires" content="0">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="robots" content="noindex,nofollow">
+  <meta name="color-scheme" content="dark">
+  <title>Курс ветроходство — Тест</title>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){ dataLayer.push(arguments); }
+    (function syncInternalFlag() {
+      try {
+        var q = new URLSearchParams(location.search);
+        if (q.get("internal") === "1") localStorage.setItem("sq_internal", "1");
+        else if (q.get("internal") === "0") localStorage.removeItem("sq_internal");
+      } catch (err) { /* private mode or blocked storage */ }
+    })();
+    function isInternalTraffic() {
+      try { return localStorage.getItem("sq_internal") === "1"; }
+      catch (err) { return false; }
+    }
+    window.track = function (name, params) {
+      try {
+        if (typeof gtag !== "function") return;
+        var host = location.hostname;
+        if (!host || host === "localhost" || host === "127.0.0.1" || location.protocol === "file:") return;
+        var payload = params || {};
+        if (isInternalTraffic()) payload = Object.assign({}, payload, { traffic_type: "internal" });
+        gtag("event", name, payload);
+      } catch (err) { /* adblock or missing gtag */ }
+    };
+    (function () {
+      var host = location.hostname;
+      if (!host || host === "localhost" || host === "127.0.0.1" || location.protocol === "file:") return;
+      var internal = isInternalTraffic();
+      if (internal) gtag("set", { traffic_type: "internal" });
+      gtag("js", new Date());
+      if (internal) gtag("config", "G-BE14CV1H5V", { traffic_type: "internal" });
+      else gtag("config", "G-BE14CV1H5V");
+      var s = document.createElement("script");
+      s.async = true;
+      s.src = "https://www.googletagmanager.com/gtag/js?id=G-BE14CV1H5V";
+      document.head.appendChild(s);
+    })();
+  </script>
+  <script>
+    /* Real visible height (mobile browser bars, PWA, rotation) for the one-screen layout. */
+    (function () {
+      var root = document.documentElement;
+      function setH() {
+        var h = window.innerHeight || root.clientHeight;
+        if (h) root.style.setProperty("--app-h", h + "px");
+      }
+      setH();
+      window.addEventListener("resize", setH);
+      window.addEventListener("orientationchange", function () { setH(); setTimeout(setH, 300); });
+      if (window.visualViewport) window.visualViewport.addEventListener("resize", setH);
+    })();
+  </script>
+  <link rel="stylesheet" href="fonts.css?v=20261203151037">
+  <link rel="stylesheet" href="styles.css?v=20261203151037">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%0707111f' stroke='%23f0c75e' stroke-width='3'/%3E%3Cpath d='M32 8 L36 32 L32 56 L28 32 Z M8 32 L32 28 L56 32 L32 36 Z' fill='%23f0c75e'/%3E%3Ccircle cx='32' cy='32' r='4' fill='%23fff'/%3E%3C/svg%3E">
+</head>
+<body>
+  <div class="bg" aria-hidden="true">
+    <svg class="compass" viewBox="0 0 200 200" fill="none">
+      <circle cx="100" cy="100" r="92" stroke="currentColor" stroke-width="2"/>
+      <circle cx="100" cy="100" r="78" stroke="currentColor" stroke-width="1" opacity="0.6"/>
+      <circle cx="100" cy="100" r="12" stroke="currentColor" stroke-width="2"/>
+      <path d="M100 12 L108 100 L100 52 Z M100 188 L92 100 L100 148 Z" fill="currentColor"/>
+      <path d="M100 12 L92 100 L100 52 Z M100 188 L108 100 L100 148 Z" fill="currentColor" opacity="0.45"/>
+      <path d="M12 100 L100 92 L52 100 Z M188 100 L100 108 L148 100 Z" fill="currentColor" opacity="0.7"/>
+      <path d="M12 100 L100 108 L52 100 Z M188 100 L100 92 L148 100 Z" fill="currentColor" opacity="0.3"/>
+      <text x="100" y="28" text-anchor="middle" fill="currentColor" font-size="14" font-family="sans-serif">N</text>
+    </svg>
+    <svg class="waves" viewBox="0 0 1440 180" preserveAspectRatio="none">
+      <path d="M0 80 Q180 20 360 80 T720 80 T1080 80 T1440 80 V180 H0 Z" fill="url(#waveGrad)"/>
+      <path d="M0 110 Q180 60 360 110 T720 110 T1080 110 T1440 110 V180 H0 Z" fill="url(#waveGrad2)"/>
+      <defs>
+        <linearGradient id="waveGrad" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#1a4a7a" stop-opacity="0.45"/>
+          <stop offset="100%" stop-color="#0a1c33" stop-opacity="0.2"/>
+        </linearGradient>
+        <linearGradient id="waveGrad2" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#0e6e8c" stop-opacity="0.28"/>
+          <stop offset="100%" stop-color="#07111f" stop-opacity="0.15"/>
+        </linearGradient>
+      </defs>
+    </svg>
+  </div>
+
+  <header class="top">
+    <a class="brand" href="#/" id="brand-link" aria-label="Начало">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 32 32" width="1em" height="1em">
+          <circle cx="16" cy="16" r="14.5" fill="none" stroke="currentColor" stroke-width="1.6"/>
+          <path d="M16 3 L17.8 16 L16 10 Z M16 29 L14.2 16 L16 22 Z" fill="currentColor"/>
+          <path d="M3 16 L16 14.2 L10 16 Z M29 16 L16 17.8 L22 16 Z" fill="currentColor" opacity="0.75"/>
+          <circle cx="16" cy="16" r="2" fill="currentColor"/>
+        </svg>
+      </span>
+      <span class="brand-name">Курс ветроходство</span>
+    </a>
+
+    <div class="hud" id="hud" hidden>
+      <div class="progress-block">
+        <div class="progress-meta">
+          <span id="progress-label">1 / 12</span>
+        </div>
+        <div class="bar" aria-hidden="true"><div class="bar-fill" id="bar-fill"></div></div>
+      </div>
+      <div class="score-pill" id="score-pill" aria-live="polite">
+        Верни <strong id="score-value">0</strong>
+      </div>
+      <div class="score-pill tally-pill" id="tally-pill" hidden aria-live="polite">
+        <span class="tally-yes">✓ <strong id="tally-yes">0</strong></span>
+        <span class="tally-no">✗ <strong id="tally-no">0</strong></span>
+      </div>
+      <div class="score-pill timer-pill" id="timer-pill" hidden role="timer" aria-live="off">
+        <svg viewBox="0 0 24 24" width="1em" height="1em" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="13" r="8"/><path d="M12 9 V13 L15 15 M9 2 H15"/></svg>
+        <strong id="timer-value">60:00</strong>
+      </div>
+    </div>
+
+    <button type="button" class="icon-btn" id="home-btn" title="Начало" aria-label="Начало" hidden>
+      <svg viewBox="0 0 24 24" width="1em" height="1em" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M3 11 L12 3.5 L21 11 M5.5 9.5 V20 H10 V14.5 H14 V20 H18.5 V9.5"/>
+      </svg>
+      <span class="icon-btn-label">Начало</span>
+    </button>
+
+    <button type="button" class="icon-btn" id="menu-btn" hidden title="Меню" aria-label="Меню" aria-expanded="false" aria-controls="menu-panel">
+      <svg viewBox="0 0 24 24" width="1em" height="1em" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+        <path d="M4 7 H20 M4 12 H20 M4 17 H20"/>
+      </svg>
+      <span class="icon-btn-label">Меню</span>
+    </button>
+
+    <button type="button" class="icon-btn" id="fs-btn" title="Цял екран (F)" aria-label="Цял екран">
+      <svg class="icon-enter" viewBox="0 0 24 24" width="1em" height="1em" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+        <path d="M4 9 V4 H9 M20 9 V4 H15 M4 15 V20 H9 M20 15 V20 H15"/>
+      </svg>
+      <svg class="icon-exit" viewBox="0 0 24 24" width="1em" height="1em" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+        <path d="M9 4 V9 H4 M15 4 V9 H20 M9 20 V15 H4 M15 20 V15 H20"/>
+      </svg>
+      <span class="icon-btn-label">Цял екран</span>
+    </button>
+  </header>
+
+  <div id="menu-panel" class="menu-panel" hidden>
+    <div class="menu-card" role="dialog" aria-labelledby="menu-title">
+      <div class="menu-head">
+        <h2 class="menu-title" id="menu-title">Истории и сцени</h2>
+        <button type="button" class="btn ghost" id="menu-close-btn">Затвори</button>
+      </div>
+      <nav class="menu-nav" id="menu-nav"></nav>
+    </div>
+  </div>
+
+  <main>
+    <section id="home-view" class="panel home-view">
+      <figure class="home-hero">
+        <picture>
+          <source type="image/webp" srcset="images/welcome-crew-640.webp?v=20261203151037 640w, images/welcome-crew.webp?v=20261203151037 1080w" sizes="(max-width: 800px) 60vw, 34vw">
+          <img src="images/welcome-crew.jpg?v=20261203151037" width="1080" height="1080" alt="Екипажът на яхтата — Sail with me" decoding="async">
+        </picture>
+      </figure>
+      <div class="home-body">
+        <p class="eyebrow">Водач на кораб до 40 БТ</p>
+        <p class="home-welcome">Здравейте! Вие сте попаднали тук, защото сте се записали на организираните от Sail with me подготовки за водач на плавателен съд до четиридесет бруто тона. Възприемайте този сайт като своето учебно помагало, което ще ви улесни подготовката.</p>
+        <nav class="home-tiles" aria-label="Раздели">
+          <a class="tile" href="#/comics" id="tile-comics">
+            <span class="tile-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 12 H12 M12 4 V20 M12 9 H21"/></svg>
+            </span>
+            <span class="tile-text"><span class="tile-title">Комикс история</span><span class="tile-sub" id="tile-comics-sub">Пет истории в кадри с въпроси към сцените</span></span>
+          </a>
+          <a class="tile" href="#/practice" id="tile-practice">
+            <span class="tile-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6 H20 M4 12 H14 M4 18 H11"/><path d="M15 17 L17.5 19.5 L21.5 14.5"/></svg>
+            </span>
+            <span class="tile-text"><span class="tile-title">Тренировка</span><span class="tile-sub" id="tile-practice-sub">Всички въпроси, по теми</span></span>
+          </a>
+          <a class="tile" href="#/exam" id="tile-exam">
+            <span class="tile-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="13" r="8"/><path d="M12 9 V13 L15 15 M9 2 H15"/></svg>
+            </span>
+            <span class="tile-text"><span class="tile-title">Изпит на време</span><span class="tile-sub" id="tile-exam-sub">60 въпроса · 60 минути · до 9 грешки</span></span>
+          </a>
+        </nav>
+      </div>
+    </section>
+
+    <section id="setup-view" class="panel setup-view" hidden>
+      <div class="setup-head">
+        <div class="seg" role="tablist" aria-label="Режим">
+          <button type="button" class="seg-btn" id="mode-practice" role="tab" aria-selected="true">Тренировка</button>
+          <button type="button" class="seg-btn" id="mode-exam" role="tab" aria-selected="false">Изпит на време</button>
+        </div>
+        <p class="setup-lead" id="setup-lead"></p>
+      </div>
+      <div class="setup-resume" id="setup-resume" hidden>
+        <p class="setup-resume-text" id="setup-resume-text"></p>
+        <div class="setup-resume-actions">
+          <button type="button" class="btn primary" id="resume-btn">Продължи</button>
+          <button type="button" class="btn ghost" id="discard-btn">Откажи</button>
+        </div>
+      </div>
+      <div class="setup-scroll">
+        <div class="topic-list" id="topic-list" role="group" aria-label="Теми"></div>
+        <div class="setup-options" id="practice-options">
+          <span class="opt-label">Подредба</span>
+          <div class="seg seg-small" role="radiogroup" aria-label="Подредба">
+            <button type="button" class="seg-btn" id="order-number" role="radio" aria-checked="true">По номер</button>
+            <button type="button" class="seg-btn" id="order-shuffle" role="radio" aria-checked="false">Разбъркани</button>
+          </div>
+        </div>
+        <div class="exam-history" id="exam-history" hidden></div>
+      </div>
+      <div class="setup-foot">
+        <p class="setup-count" id="setup-count"></p>
+        <div class="setup-foot-actions">
+          <button type="button" class="btn ghost" id="wrong-only-btn" hidden>Само грешните ми</button>
+          <button type="button" class="btn primary" id="setup-start-btn">Започни</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="test-view" class="panel quiz-view test-view" hidden>
+      <div class="q-meta">
+        <span class="chip scene" id="t-topic-chip">Тема</span>
+        <span class="chip exam" id="t-num-chip">Въпрос 1</span>
+      </div>
+      <h2 class="question" id="t-question"></h2>
+      <button type="button" class="q-figure" id="t-figure" hidden aria-label="Увеличи картинката">
+        <img id="t-figure-img" alt="">
+      </button>
+      <p class="q-figure-note" id="t-figure-note" hidden>Въпрос с картинка — вижте я в учебния материал.</p>
+      <div class="answers" id="t-answers" role="group" aria-label="Отговори"></div>
+      <div class="quiz-nav">
+        <button type="button" class="btn ghost" id="t-back-btn">Назад</button>
+      </div>
+      <div class="explain" id="t-verdict" hidden>
+        <div class="explain-body">
+          <p class="explain-kicker" id="t-verdict-kicker"></p>
+          <p class="explain-text" id="t-explain-text" hidden></p>
+        </div>
+        <button type="button" class="btn primary" id="t-next-btn">Напред</button>
+      </div>
+      <div class="exam-nav" id="t-exam-nav" hidden>
+        <button type="button" class="btn ghost" id="t-prev-btn" aria-label="Предишен въпрос">‹ Назад</button>
+        <button type="button" class="btn ghost exam-grid-btn" id="t-grid-btn">Преглед</button>
+        <button type="button" class="btn primary" id="t-fwd-btn">Напред ›</button>
+      </div>
+    </section>
+
+    <section id="grid-view" class="panel grid-view" hidden>
+      <div class="grid-head">
+        <h2 class="grid-title">Преглед на изпита</h2>
+        <p class="grid-lead" id="grid-lead"></p>
+      </div>
+      <div class="q-grid" id="q-grid"></div>
+      <div class="grid-actions">
+        <button type="button" class="btn ghost" id="grid-close-btn">Обратно към въпроса</button>
+        <button type="button" class="btn primary" id="grid-submit-btn">Предай изпита</button>
+      </div>
+    </section>
+
+    <section id="result-view" class="panel end-view result-view" hidden>
+      <p class="eyebrow" id="r-eyebrow">Резултат</p>
+      <p class="result-verdict" id="r-verdict" hidden></p>
+      <p class="end-score" aria-live="polite">
+        <span id="r-correct">0</span><span class="end-slash"> / </span><span id="r-total">0</span>
+      </p>
+      <p class="end-message" id="r-message"></p>
+      <div class="end-actions">
+        <button type="button" class="btn primary" id="r-retry-btn">Повтори само грешните</button>
+        <button type="button" class="btn ghost" id="r-review-btn" hidden>Преглед на грешките</button>
+        <button type="button" class="btn ghost" id="r-again-btn">Нов тест</button>
+        <a class="btn ghost" href="#/" id="r-home-btn">Начало</a>
+      </div>
+    </section>
+
+    <section id="review-view" class="panel review-view" hidden>
+      <div class="review-head">
+        <h2 class="grid-title" id="review-title">Грешките от изпита</h2>
+        <a class="btn ghost" href="#/result" id="review-back-btn">Към резултата</a>
+      </div>
+      <ol class="review-list" id="review-list"></ol>
+    </section>
+
+    <section id="start-view" class="panel start-view" hidden>
+      <p class="eyebrow">Тест към курса</p>
+      <h1 class="start-title">Комикс история</h1>
+      <p class="start-lead">Пет истории на кадри, после въпросите към всяка сцена. Един кадър или един въпрос наведнъж, с кратко обяснение след всеки отговор.</p>
+      <div class="start-actions">
+        <button type="button" class="btn primary" id="start-btn">Започни отначало</button>
+        <button type="button" class="btn ghost" id="continue-btn" hidden>Продължи</button>
+      </div>
+      <nav class="story-picker" id="story-picker" aria-label="Избор на история и сцена"></nav>
+      <p class="start-keys">Клавиши: ← назад &nbsp;·&nbsp; 1–4 или А Б В Г &nbsp;·&nbsp; Enter / интервал / → напред &nbsp;·&nbsp; F цял екран</p>
+    </section>
+
+    <section id="comic-view" class="panel comic-view" hidden>
+      <div class="q-meta">
+        <span class="chip scene" id="comic-chip">Сцена 1</span>
+      </div>
+      <div class="comic-frame">
+        <picture>
+          <source id="comic-source" type="image/webp">
+          <img id="comic-img" class="comic-art" alt="">
+        </picture>
+      </div>
+      <div class="comic-actions">
+        <button type="button" class="btn ghost" id="comic-back-btn">Назад</button>
+        <button type="button" class="btn primary" id="to-questions-btn">Към въпросите</button>
+      </div>
+    </section>
+
+    <section id="quiz-view" class="panel quiz-view" hidden>
+      <div class="q-meta">
+        <span class="chip scene" id="scene-chip">Сцена 1</span>
+        <span class="chip exam" id="exam-chip">Въпрос 195</span>
+      </div>
+      <h2 class="question" id="question-text"></h2>
+      <div class="answers" id="answers" role="group" aria-label="Отговори"></div>
+      <div class="quiz-nav">
+        <button type="button" class="btn ghost" id="quiz-back-btn">Назад</button>
+      </div>
+      <div class="explain" id="explain" hidden>
+        <div class="explain-body">
+          <p class="explain-kicker" id="explain-kicker"></p>
+          <p class="explain-text" id="explain-text"></p>
+        </div>
+        <button type="button" class="btn primary" id="next-btn">Напред</button>
+      </div>
+    </section>
+
+    <section id="end-view" class="panel end-view" hidden>
+      <p class="eyebrow" id="end-eyebrow">Резултат</p>
+      <p class="end-score" aria-live="polite">
+        <span id="end-correct">0</span><span class="end-slash"> / </span><span id="end-total">12</span>
+      </p>
+      <p class="end-message" id="end-message"></p>
+      <div class="end-actions">
+        <button type="button" class="btn primary" id="retry-wrong-btn">Само грешните въпроси</button>
+        <button type="button" class="btn ghost" id="restart-btn">Отначало всички</button>
+      </div>
+    </section>
+  </main>
+
+  <div class="zoom" id="zoom" hidden role="dialog" aria-label="Картинка към въпроса">
+    <img id="zoom-img" alt="">
+    <button type="button" class="btn ghost zoom-close" id="zoom-close">Затвори</button>
+  </div>
+
+  <p class="kbd-hint" id="kbd-hint">← назад &nbsp;·&nbsp; 1–4 или А Б В Г &nbsp;·&nbsp; Enter / интервал / → напред &nbsp;·&nbsp; F цял екран</p>
+
+  <script>window.SITE_VERSION = "20261203151037";</script>
+  <script src="config.js?v=20261203151037"></script>
+  <script src="groups-map.js?v=20261203151037"></script>
+  <script src="router.js?v=20261203151037"></script>
+  <script src="data.js?v=20261203151037"></script>
+  <script src="bank.js?v=20261203151037"></script>
+  <script src="app.js?v=20261203151037"></script>
+  <script src="test.js?v=20261203151037"></script>
+  <script>SQ.boot();</script>
+  <script>
+    (function () {
+      var embedded = window.SITE_VERSION;
+      fetch("version.json", { cache: "no-store" })
+        .then(function (r) { return r.json(); })
+        .then(function (data) {
+          if (!data || !data.version || data.version === embedded) return;
+          var key = "sail-quiz-reloaded-" + data.version;
+          if (sessionStorage.getItem(key)) return;
+          sessionStorage.setItem(key, "1");
+          location.reload();
+        })
+        .catch(function () {});
+    })();
+  </script>
+</body>
+</html>
