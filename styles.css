@@ -861,7 +861,13 @@ body.showing-comic main {
 }
 
 .progress-meta {
+  min-width: 0;
   white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+#progress-label {
+  min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
 }

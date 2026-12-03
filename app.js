@@ -241,10 +241,20 @@
     return Object.keys(state.recorded).length;
   }
 
+  // Short HUD form: "История 1 · Сцена 2 · Въпрос 1/3" → "И1 · С2 · В1/3".
+  // Only this format is shortened. Frames stay "История 1 · Сцена 1 · Кадър 1/3".
+  // The yellow chip in the card keeps the full locationLabel().
+  function hudLocationLabel(slide) {
+    const label = locationLabel(slide);
+    const m = /^История (\d+) · Сцена (\d+) · Въпрос (\d+\/\d+)$/.exec(label);
+    if (m) return "И" + m[1] + " · С" + m[2] + " · В" + m[3];
+    return label;
+  }
+
   function updateProgress(beforeAnswer) {
     const total = state.queue.length || 1;
     const s = currentSlide();
-    els.progressLabel.textContent = locationLabel(s) || ((state.index + 1) + " / " + total);
+    els.progressLabel.textContent = hudLocationLabel(s) || ((state.index + 1) + " / " + total);
     let done;
     if (s && s.type === "frame") {
       done = countAnswered();
