@@ -1220,6 +1220,62 @@
     if (k === "ArrowLeft") { e.preventDefault(); prev(); }
   });
 
+
+  // Reset all progress on this device, but keep the internal-traffic flag.
+  let resetDoneTimer = 0;
+  function openResetDialog() {
+    els.resetDone.hidden = true;
+    els.resetDialog.hidden = false;
+    focusIfKeyboard(els.resetCancelBtn);
+  }
+  function closeResetDialog() {
+    if (!els.resetDialog || els.resetDialog.hidden) return;
+    els.resetDialog.hidden = true;
+  }
+  function resetProgress() {
+    stopTimer();
+    session = null;
+    try {
+      const keep = {};
+      for (let i = 0; i < localStorage.length; i++) {
+        const k = localStorage.key(i);
+        if (k === "sq_internal") keep[k] = localStorage.getItem(k);
+      }
+      const keys = [];
+      for (let i = 0; i < localStorage.length; i++) keys.push(localStorage.key(i));
+      keys.forEach((k) => {
+        if (k && k !== "sq_internal") localStorage.removeItem(k);
+      });
+      if (keep.sq_internal) localStorage.setItem("sq_internal", keep.sq_internal);
+    } catch (e) { /* private mode */ }
+    setup.mode = "practice";
+    setup.order = "number";
+    setup.sel = defaultSel();
+    persistSetup();
+    expanded.clear();
+    closeResetDialog();
+    if (typeof SQ.onHome === "function") SQ.onHome();
+    els.resetDone.hidden = false;
+    clearTimeout(resetDoneTimer);
+    resetDoneTimer = setTimeout(() => { els.resetDone.hidden = true; }, 4000);
+  }
+
+  els.resetBtn = $("reset-btn");
+  els.resetDone = $("reset-done");
+  els.resetDialog = $("reset-dialog");
+  els.resetConfirmBtn = $("reset-confirm-btn");
+  els.resetCancelBtn = $("reset-cancel-btn");
+  if (els.resetBtn) els.resetBtn.addEventListener("click", openResetDialog);
+  if (els.resetConfirmBtn) els.resetConfirmBtn.addEventListener("click", resetProgress);
+  if (els.resetCancelBtn) els.resetCancelBtn.addEventListener("click", closeResetDialog);
+  if (els.resetDialog) els.resetDialog.addEventListener("click", (e) => { if (e.target === els.resetDialog) closeResetDialog(); });
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && els.resetDialog && !els.resetDialog.hidden) {
+      e.preventDefault();
+      closeResetDialog();
+    }
+  });
+
   // Debug/QA hook (no personal data): lets tests jump to a state.
   window.SQTest = {
     Q, ALL, TOPICS, GROUPS, unlockedSet, drawExam, examGroups, K,

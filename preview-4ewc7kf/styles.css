@@ -1231,6 +1231,21 @@ body.showing-home .kbd-hint,
 body.showing-page .kbd-hint,
 body.showing-test .kbd-hint { display: none; }
 
+/* Comics picker and results must scroll on desktop: body is overflow:hidden,
+   so the panel itself gets a bounded height and overflow-y. */
+body.showing-page .start-view,
+body.showing-page .end-view {
+  width: 100%;
+  max-width: 52rem;
+  margin-inline: auto;
+  justify-content: flex-start;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+}
+
+
 /* ----- Home ----- */
 .home-view {
   width: 100%;
@@ -1244,6 +1259,22 @@ body.showing-test .kbd-hint { display: none; }
   align-items: center;
   gap: clamp(1rem, 3vw, 2.75rem);
   padding: 0.5rem 0.2rem 1rem;
+}
+.home-intro {
+  grid-column: 1 / -1;
+  justify-self: center;
+  margin: 0;
+  max-width: 40rem;
+  text-align: center;
+  color: var(--muted);
+  font-size: clamp(0.82rem, 0.3vw + 0.76rem, 1.02rem);
+  line-height: 1.4;
+  font-weight: 550;
+  padding: 0.4rem 0.95rem;
+  border-radius: 0.85rem;
+  background: rgba(16, 36, 58, 0.55);
+  border: 1px solid rgba(240, 199, 94, 0.32);
+  box-shadow: 0 0 0 1px rgba(79, 212, 232, 0.06);
 }
 .home-hero {
   margin: 0;
@@ -1334,13 +1365,14 @@ body.showing-test .kbd-hint { display: none; }
   .home-view {
     grid-template-columns: 1fr;
     align-content: start;
-    gap: 0.75rem;
-    padding-top: 0.2rem;
+    gap: 0.55rem;
+    padding-top: 0.1rem;
   }
+  .home-intro { font-size: clamp(0.8rem, 2vh, 0.95rem); padding: 0.35rem 0.75rem; }
   .home-hero img {
     width: auto;
     max-width: 100%;
-    height: clamp(9rem, calc(var(--app-h) * 0.34), 24rem);
+    height: clamp(8rem, calc(var(--app-h) * 0.30), 22rem);
   }
   .home-body { gap: 0.55rem; width: 100%; max-width: 40rem; margin: 0 auto; }
   .home-body .home-title { text-align: center; }
@@ -1349,8 +1381,9 @@ body.showing-test .kbd-hint { display: none; }
   .tile-icon { width: 2.3rem; height: 2.3rem; }
 }
 @media (max-width: 800px) and (max-height: 600px) {
-  .home-hero img { height: clamp(7rem, calc(var(--app-h) * 0.27), 14rem); }
-  .home-welcome { font-size: 0.9rem; }
+  .home-intro { font-size: 0.78rem; padding: 0.28rem 0.6rem; line-height: 1.32; }
+  .home-hero img { height: clamp(6rem, calc(var(--app-h) * 0.24), 12rem); }
+  .home-welcome { font-size: 0.88rem; }
 }
 @media (orientation: landscape) and (max-height: 520px) {
   .home-view { grid-template-columns: minmax(0, 0.6fr) minmax(0, 1.4fr); align-items: start; }
@@ -1768,3 +1801,64 @@ body.showing-quiz .quiz-view.test-view > .quiz-nav .btn { min-height: 2.5rem; pa
   border-radius: 0.8rem;
   padding: 0.5rem;
 }
+
+/* Quiet reset on the home page */
+.home-reset-wrap, .home-reset-done { grid-column: 1 / -1; }
+.home-reset-wrap { margin: 0.4rem 0 0; text-align: center; }
+.home-reset-btn {
+  appearance: none;
+  background: none;
+  border: 0;
+  padding: 0.35rem 0.5rem;
+  color: rgba(201, 214, 232, 0.7);
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
+  -webkit-tap-highlight-color: transparent;
+}
+.home-reset-btn:hover { color: var(--text); }
+.home-reset-btn:focus-visible { outline: 2px solid var(--brass); outline-offset: 3px; border-radius: 0.25rem; }
+.home-reset-done {
+  margin: 0.35rem 0 0;
+  text-align: center;
+  color: var(--correct);
+  font-weight: 700;
+  font-size: 0.92rem;
+}
+.reset-dialog {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1.2rem;
+  background: rgba(4, 10, 18, 0.72);
+}
+.reset-dialog[hidden] { display: none !important; }
+.reset-card {
+  width: min(24rem, 100%);
+  background: rgba(10, 26, 44, 0.98);
+  border: 1px solid var(--stroke);
+  border-radius: calc(var(--radius) + 0.2rem);
+  box-shadow: var(--shadow);
+  padding: 1.15rem 1.2rem 1.2rem;
+}
+.reset-dialog-title {
+  margin: 0 0 1rem;
+  font-weight: 700;
+  font-size: clamp(1rem, 0.4vw + 0.9rem, 1.15rem);
+  line-height: 1.4;
+  color: var(--text);
+  text-align: center;
+}
+.reset-dialog-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.55rem;
+  justify-content: center;
+}
+.reset-dialog-actions .btn { min-height: 2.7rem; padding: 0.4rem 1.15rem; font-size: 1rem; }

@@ -31,7 +31,7 @@
       body.classList.toggle("showing-quiz", view === "quiz" || view === "test");
       body.classList.toggle("showing-home", view === "home");
       body.classList.toggle("showing-test", view === "test");
-      body.classList.toggle("showing-page", ["setup", "grid", "result", "review"].indexOf(view) !== -1);
+      body.classList.toggle("showing-page", ["start", "end", "setup", "grid", "result", "review"].indexOf(view) !== -1);
       const hud = $("hud");
       hud.hidden = !(view === "comic" || view === "quiz" || view === "test");
       const isTest = view === "test";
