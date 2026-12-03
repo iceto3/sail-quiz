@@ -1490,26 +1490,15 @@ body.showing-home .home-view {
 }
 
 
-/* Optional home-intro accents via ?akcent=1 or ?akcent=2 (html.akcent-1 / html.akcent-2). */
-html.akcent-1 .home-intro,
-html.akcent-2 .home-intro {
-  animation: home-intro-in 0.5s ease-out 1 both;
-}
-@keyframes home-intro-in {
-  from { opacity: 0; }
-  to { opacity: 1; }
-}
-@media (prefers-reduced-motion: reduce) {
-  html.akcent-1 .home-intro,
-  html.akcent-2 .home-intro { animation: none; }
-}
-html.akcent-1 .home-intro {
+/* Soft light band behind the author intro (photo + message). */
+.home-intro {
   position: relative;
   z-index: 0;
   padding: 0.4rem 0.8rem;
   box-sizing: border-box;
+  animation: home-intro-in 0.5s ease-out 1 both;
 }
-html.akcent-1 .home-intro::before {
+.home-intro::before {
   content: "";
   position: absolute;
   z-index: -1;
@@ -1524,13 +1513,12 @@ html.akcent-1 .home-intro::before {
     transparent 100%
   );
 }
-html.akcent-2 .home-intro {
-  box-sizing: border-box;
-  padding: 0.45rem 0.75rem;
-  border-radius: 1.25rem;
-  background: rgba(255, 255, 255, 0.055);
-  border: 0;
-  box-shadow: none;
+@keyframes home-intro-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .home-intro { animation: none; }
 }
 
 /* ----- Setup (one screen for practice and exam) ----- */
