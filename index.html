@@ -38,6 +38,89 @@
         gtag("event", name, payload);
       } catch (err) { /* adblock or missing gtag */ }
     };
+    /* gtag encodes traffic_type as reserved tt=, which the internal-traffic filter uses
+       but does not fill the event-scoped custom dimension. Add ep.traffic_type on collect hits. */
+    (function patchCollectTrafficType() {
+      function isCollectUrl(url) {
+        var u = String(url || "");
+        return (u.indexOf("google-analytics.com") !== -1 || u.indexOf("analytics.google.com") !== -1)
+          && /\/(?:g\/|r\/|j\/)?collect/.test(u);
+      }
+      function appendEp(qs) {
+        qs = qs || "";
+        if (/(?:^|&)ep\.traffic_type=/.test(qs)) return qs;
+        return (qs ? qs + "&" : "") + "ep.traffic_type=internal";
+      }
+      function patchUrl(url) {
+        var s = String(url);
+        var i = s.indexOf("?");
+        if (i === -1) return s + "?ep.traffic_type=internal";
+        return s.slice(0, i + 1) + appendEp(s.slice(i + 1));
+      }
+      function patchBody(body) {
+        if (typeof body !== "string") return body;
+        return body.split(/\r?\n/).map(function (line) {
+          return line ? appendEp(line) : line;
+        }).join("\n");
+      }
+      function shouldPatch() {
+        return isInternalTraffic();
+      }
+      try {
+        var nav = navigator;
+        if (nav && typeof nav.sendBeacon === "function") {
+          var sendBeacon = nav.sendBeacon.bind(nav);
+          nav.sendBeacon = function (url, data) {
+            try {
+              if (shouldPatch() && isCollectUrl(url)) {
+                url = patchUrl(url);
+                if (typeof data === "string") data = patchBody(data);
+              }
+            } catch (err) { /* still send the original hit */ }
+            return sendBeacon(url, data);
+          };
+        }
+        if (typeof window.fetch === "function") {
+          var origFetch = window.fetch;
+          window.fetch = function (input, init) {
+            try {
+              if (shouldPatch()) {
+                var url = typeof input === "string" ? input : (input && input.url);
+                if (isCollectUrl(url)) {
+                  var patched = patchUrl(url);
+                  if (typeof input === "string") input = patched;
+                  else if (typeof Request !== "undefined" && input instanceof Request)
+                    input = new Request(patched, input);
+                  if (init && typeof init.body === "string") {
+                    init = Object.assign({}, init);
+                    init.body = patchBody(init.body);
+                  }
+                }
+              }
+            } catch (err) { /* fall through */ }
+            return origFetch.call(this, input, init);
+          };
+        }
+        var XHR = XMLHttpRequest.prototype;
+        var origOpen = XHR.open;
+        var origSend = XHR.send;
+        XHR.open = function (method, url) {
+          try {
+            if (shouldPatch() && isCollectUrl(url)) {
+              arguments[1] = patchUrl(url);
+              this._sqPatchTt = true;
+            }
+          } catch (err) { /* fall through */ }
+          return origOpen.apply(this, arguments);
+        };
+        XHR.send = function (body) {
+          try {
+            if (this._sqPatchTt && typeof body === "string") body = patchBody(body);
+          } catch (err) { /* fall through */ }
+          return origSend.call(this, body);
+        };
+      } catch (err) { /* analytics must never break the app */ }
+    })();
     (function () {
       var host = location.hostname;
       if (!host || host === "localhost" || host === "127.0.0.1" || location.protocol === "file:") return;
@@ -66,8 +149,8 @@
       if (window.visualViewport) window.visualViewport.addEventListener("resize", setH);
     })();
   </script>
-  <link rel="stylesheet" href="fonts.css?v=20261203181830">
-  <link rel="stylesheet" href="styles.css?v=20261203181830">
+  <link rel="stylesheet" href="fonts.css?v=20261204075834">
+  <link rel="stylesheet" href="styles.css?v=20261204075834">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
@@ -175,16 +258,16 @@
       <div class="home-intro">
         <span class="home-intro-photo">
           <picture>
-            <source type="image/webp" srcset="images/author-160.webp?v=20261203181830 160w, images/author-320.webp?v=20261203181830 320w" sizes="72px">
-            <img src="images/author.jpg?v=20261203181830" width="160" height="160" alt="Христо" decoding="async">
+            <source type="image/webp" srcset="images/author-160.webp?v=20261204075834 160w, images/author-320.webp?v=20261204075834 320w" sizes="72px">
+            <img src="images/author.jpg?v=20261204075834" width="160" height="160" alt="Христо" decoding="async">
           </picture>
         </span>
         <p class="home-intro-text">Хей, здравейте! Аз съм Христо, част от екипа на SailWithMe. Разработих това приложение, за да ви улесня обучението. Успех!</p>
       </div>
       <figure class="home-hero">
         <picture>
-          <source type="image/webp" srcset="images/welcome-crew-640.webp?v=20261203181830 640w, images/welcome-crew.webp?v=20261203181830 1080w" sizes="(max-width: 800px) 60vw, 34vw">
-          <img src="images/welcome-crew.jpg?v=20261203181830" width="1080" height="1080" alt="Екипажът на яхтата — Sail with me" decoding="async">
+          <source type="image/webp" srcset="images/welcome-crew-640.webp?v=20261204075834 640w, images/welcome-crew.webp?v=20261204075834 1080w" sizes="(max-width: 800px) 60vw, 34vw">
+          <img src="images/welcome-crew.jpg?v=20261204075834" width="1080" height="1080" alt="Екипажът на яхтата — Sail with me" decoding="async">
         </picture>
       </figure>
       </div>
@@ -403,14 +486,14 @@
 
   <p class="kbd-hint" id="kbd-hint">← назад &nbsp;·&nbsp; 1–4 или А Б В Г &nbsp;·&nbsp; Enter / интервал / → напред &nbsp;·&nbsp; F цял екран</p>
 
-  <script>window.SITE_VERSION = "20261203181830";</script>
-  <script src="config.js?v=20261203181830"></script>
-  <script src="groups-map.js?v=20261203181830"></script>
-  <script src="router.js?v=20261203181830"></script>
-  <script src="data.js?v=20261203181830"></script>
-  <script src="bank.js?v=20261203181830"></script>
-  <script src="app.js?v=20261203181830"></script>
-  <script src="test.js?v=20261203181830"></script>
+  <script>window.SITE_VERSION = "20261204075834";</script>
+  <script src="config.js?v=20261204075834"></script>
+  <script src="groups-map.js?v=20261204075834"></script>
+  <script src="router.js?v=20261204075834"></script>
+  <script src="data.js?v=20261204075834"></script>
+  <script src="bank.js?v=20261204075834"></script>
+  <script src="app.js?v=20261204075834"></script>
+  <script src="test.js?v=20261204075834"></script>
   <script>SQ.boot();</script>
   <script>
     (function () {
